@@ -1,0 +1,12 @@
+BRIM animated hero assets
+
+Burger, chicken, fries and wings: original official BRIM menu photos, transparent margins trimmed and responsive WebP derivatives created without altering the food. Sources remain in public/images/menu.
+
+Shake: built-in Imagegen background-extraction edit of public/images/menu/oreo-vanilla-shake.webp. AI-assisted marketing cutout; the original menu photograph is retained for the product catalogue.
+
+Saved website assets: public/images/motion/shake-480.webp and shake-900.webp.
+
+Final prompt:
+Use case: background-extraction. Edit target: attached original BRIM Oreo Vanilla shake photograph. Remove ONLY the light grey background, making it truly transparent. Keep the single complete product exactly unchanged: same cup shape, same whipped cream and cookie pieces, same OREO VANILLA circular label and all original text, same vanilla colour, original camera angle and lighting. Product catalogue cutout for an animated official restaurant website. Center the whole isolated drink with modest transparent padding. No new ingredients, no extra objects, no new branding, no invented text, no shadow backdrop. Preserve original product appearance with utmost fidelity.
+
+The generated version changes fine product texture and includes a subtle halo; it is used only as the decorative hero visual, with the original product photography kept in the menu.
