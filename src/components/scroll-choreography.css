@@ -1,0 +1,9 @@
+/* Content is visible by default. Only the observer opts upcoming sections in. */
+[data-reveal-ready]{transition:opacity .9s cubic-bezier(.2,.65,.2,1),transform 1.1s cubic-bezier(.16,1,.3,1);transition-delay:var(--reveal-delay,0ms)}
+[data-reveal-ready]:not([data-revealed='true']){opacity:0;transform:translate3d(0,65px,0)}
+.featured-card[data-reveal-ready]:not([data-revealed='true']){transform:translate3d(0,95px,0) rotate(4deg)}
+.city-row[data-reveal-ready]:not([data-revealed='true']){transform:translate3d(-30px,25px,0)}
+.footer-brand[data-reveal-ready]:not([data-revealed='true']){transform:translate3d(0,85px,0) scale(.94)}
+[data-reveal-ready]:focus-within{opacity:1!important;transform:none!important;transition-delay:0ms}
+@media(max-width:600px){[data-reveal-ready]{transition-delay:0ms}.featured-card[data-reveal-ready]:not([data-revealed='true']){transform:translate3d(0,45px,0) rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){[data-reveal-ready]{opacity:1!important;transform:none!important;transition:none!important}}

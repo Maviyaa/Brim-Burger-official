@@ -1,0 +1,5 @@
+/* Small, scroll-linked deformation of real cheese texture. No drawn droplets,
+   looping wobble, or detached strings. The original photograph stays beneath. */
+.melting-cheese{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}
+.melting-cheese .cheese-photo-drape{transform-box:view-box;transform-origin:0 var(--cheese-anchor);transform:scaleY(calc(1 + var(--cheese-melt,0) * var(--cheese-stretch)));opacity:clamp(0,calc(var(--cheese-melt,0) * 5),1)}
+@media(prefers-reduced-motion:reduce){.melting-cheese{display:none}}

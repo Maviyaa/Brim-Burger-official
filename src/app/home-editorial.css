@@ -1,0 +1,4 @@
+.editorial-home{background:#f8f8f4}.editorial-home .franchise-teaser{padding-block:105px}.editorial-home .franchise-teaser h2{font-size:clamp(32px,4vw,61px);letter-spacing:-.045em}.editorial-home .franchise-teaser>svg{width:90px;height:90px}.editorial-home .franchise-teaser-copy p{font-size:1rem}.editorial-home .franchise-teaser .eyebrow{font-size:.75rem}
+@media(max-width:1100px){.editorial-home .franchise-teaser>svg{width:60px;height:60px}}
+@media(max-width:820px){.editorial-home .franchise-teaser{padding-block:75px}}
+@media(max-width:600px){.editorial-home .franchise-teaser{padding-block:65px;column-gap:18px}.editorial-home .franchise-teaser>svg{width:36px;height:36px}.editorial-home .franchise-teaser h2{font-size:clamp(27px,7.1vw,37px)}.editorial-home .franchise-teaser-copy{margin-left:54px}.editorial-home .franchise-teaser-copy p{font-size:1rem}}

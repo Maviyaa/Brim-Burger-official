@@ -60,6 +60,11 @@ export const imageVariants: Record<string, ImageVariant[]> = {
       "src": "/images/hero/oklahoma-1280.webp",
       "width": 1280,
       "height": 720
+    },
+    {
+      "src": "/images/hero/oklahoma.webp",
+      "width": 1672,
+      "height": 941
     }
   ],
   "/images/hero/shakes.webp": [
@@ -159,6 +164,7 @@ export const imageVariants: Record<string, ImageVariant[]> = {
     }
   ],
   "/images/menu/brim-brownie-special.webp": [
+    { "src": "/images/menu/brim-brownie-special.webp", "width": 1200, "height": 675 },
     {
       "src": "/images/menu/brim-brownie-special-480.webp",
       "width": 480,
@@ -327,6 +333,7 @@ export const imageVariants: Record<string, ImageVariant[]> = {
     }
   ],
   "/images/menu/commando-fries.webp": [
+    { "src": "/images/menu/commando-fries.webp", "width": 1200, "height": 675 },
     {
       "src": "/images/menu/commando-fries-480.webp",
       "width": 480,

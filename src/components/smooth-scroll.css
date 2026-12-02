@@ -1,0 +1,4 @@
+/* Lenis owns wheel interpolation only while mounted; native anchors remain
+   smooth on other pages and native touch inertia is never replaced. */
+html.lenis{scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
