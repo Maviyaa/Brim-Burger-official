@@ -1,0 +1,72 @@
+{
+  "chicken-crown-480": {
+    "width": 480,
+    "height": 188,
+    "bytes": 29984
+  },
+  "chicken-crown-900": {
+    "width": 900,
+    "height": 352,
+    "bytes": 85506
+  },
+  "chicken-cheese-480": {
+    "width": 480,
+    "height": 131,
+    "bytes": 14552
+  },
+  "chicken-cheese-900": {
+    "width": 900,
+    "height": 246,
+    "bytes": 37550
+  },
+  "chicken-fillet-480": {
+    "width": 480,
+    "height": 159,
+    "bytes": 32574
+  },
+  "chicken-fillet-900": {
+    "width": 900,
+    "height": 299,
+    "bytes": 96020
+  },
+  "chicken-base-480": {
+    "width": 480,
+    "height": 214,
+    "bytes": 36968
+  },
+  "chicken-base-900": {
+    "width": 900,
+    "height": 401,
+    "bytes": 108844
+  },
+  "shake-cream-480": {
+    "width": 480,
+    "height": 293,
+    "bytes": 32362
+  },
+  "shake-cream-900": {
+    "width": 704,
+    "height": 430,
+    "bytes": 51928
+  },
+  "shake-cup-480": {
+    "width": 480,
+    "height": 573,
+    "bytes": 38274
+  },
+  "shake-cup-900": {
+    "width": 704,
+    "height": 840,
+    "bytes": 57050
+  },
+  "shake-cookies-480": {
+    "width": 420,
+    "height": 246,
+    "bytes": 25276
+  },
+  "shake-cookies-900": {
+    "width": 420,
+    "height": 246,
+    "bytes": 25276
+  }
+}
