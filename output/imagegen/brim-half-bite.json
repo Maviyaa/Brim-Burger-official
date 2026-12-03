@@ -1,0 +1,11 @@
+{
+  "tool": "Built-in image_gen",
+  "mode": "precise-object-edit",
+  "source": "public/images/motion/burger-900.webp",
+  "prompt": "Use case: precise-object-edit. Input image is the exact edit target: an existing BRIM double cheeseburger on a transparent canvas, used as the BEFORE state in a website animation.\nCreate a photorealistic AFTER-BITE version with ONE very large bite removing approximately the RIGHT HALF of the burger, from the top bun all the way down through both beef patties, cheese, tomato, lettuce, sauce, AND the bottom bun. Around 50-55% of the burger should remain on the LEFT. Make it an unmistakable half-eaten burger with a broad deeply indented concave mouthful missing from the right, with jagged, compressed, subtly tooth-marked edges. The missing half is genuinely transparent. Do not make a smooth vertical cut or circular cookie-cutter hole.\nShow a believable narrow three-dimensional eaten cross-section at the edge: airy white torn brioche interior, rough browned beef crumbs and moist cooked patty interior, thin ragged melted cheddar, torn lettuce, tomato and small traces of sauce. Keep it appetizing professional commercial food photography.\nCRITICAL ANIMATION ALIGNMENT: Preserve the exact original landscape canvas aspect ratio 854:615, camera angle, image placement, scale, leftmost burger silhouette, left bun, lighting, sesame arrangement and untouched LEFT HALF as faithfully as possible. Do NOT center the remaining half. It must stay at the exact same LEFT location inside the original full canvas; the right half of the canvas is now mostly transparent. Do not enlarge, crop, rotate, rearrange or reframe the remaining burger. This after image must overlay the before image in exactly the same spot.\nNo hands, no mouth, no people, no whole detached bite chunk, no flying particles, no plate, no table, no background, no text, no drawn outlines, no ground shadow. Real alpha transparency. Output one isolated half-eaten burger.",
+  "outputs": [
+    "public/images/motion/burger-half-bitten-900.webp",
+    "public/images/motion/burger-half-bitten-480.webp"
+  ],
+  "original": "output/imagegen/brim-half-bite.png"
+}
