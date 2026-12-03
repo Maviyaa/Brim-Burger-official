@@ -6,7 +6,7 @@
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "typecheck": "tsc --noEmit",
-    "test": "node scripts/test-interactions.cjs"
+    "test": "node scripts/test-interactions.cjs && node scripts/test-brimmy.cjs && node scripts/test-brimmy-context.cjs"
   },
   "dependencies": {
     "lenis": "^1.3.30",
