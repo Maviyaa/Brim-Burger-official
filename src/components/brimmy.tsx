@@ -26,6 +26,7 @@ function TopicIcon({ index }: { index: number }) {
 
 export function Brimmy() {
   const [open, setOpen] = useState(false);
+  const [nearFooter, setNearFooter] = useState(false);
   const [draft, setDraft] = useState('');
   const { messages, busy, sendMessage: enqueueMessage, resetConversation, stopResponse, finishResponse } = useBrimmyChat();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -38,6 +39,14 @@ export function Brimmy() {
   const replyFocus = useRef(false);
   const lastMessage = messages[messages.length - 1];
   const lastMessageId = lastMessage?.id;
+
+  useEffect(() => {
+    const footer = document.getElementById('site-footer');
+    if (!footer || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => setNearFooter(entry.isIntersecting));
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -99,7 +108,7 @@ export function Brimmy() {
   }
 
   return <>
-    <button ref={launcher} type="button" className="brimmy-launcher" aria-label="Ask Brimmy" aria-expanded={open} aria-haspopup="dialog" aria-controls="brimmy-chat" onClick={showChat}>
+    <button ref={launcher} type="button" className="brimmy-launcher" data-compact={nearFooter} aria-label="Ask Brimmy" aria-expanded={open} aria-haspopup="dialog" aria-controls="brimmy-chat" onClick={showChat}>
       <span className="brimmy-launcher-copy"><strong>Ask Brimmy</strong><span className="brimmy-launcher-caption"><TopicIcon index={3} />Let’s talk burgers</span></span>
       <span className="brimmy-launcher-mark" aria-hidden="true"><BrimmyMascot /><span className="brimmy-launcher-spark"><Star /></span></span>
     </button>

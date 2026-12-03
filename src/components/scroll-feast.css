@@ -123,8 +123,8 @@
 .scroll-feast[data-bite-ready="true"] .feast-crumbs { opacity: var(--feast-crumb-opacity); }
 .feast-crumbs > i {
   position: absolute;
-  left: 49%;
-  top: 24%;
+  left: 85%;
+  top: 31%;
   width: clamp(5px, .6vw, 10px);
   aspect-ratio: 1.2;
   background: #c78031;
@@ -134,14 +134,14 @@
     rotate(calc(var(--feast-crumb-progress) * 220deg));
 }
 .feast-crumbs > i:nth-child(2) {
-  left: 43%; top: 51%; width: clamp(4px, .4vw, 7px);
+  left: 84%; top: 47%; width: clamp(4px, .4vw, 7px);
   background: #713e23;
   box-shadow: inset 1px 1px 0 #b57638, 0 2px 2px #30231620;
   transform: translate(calc(var(--feast-crumb-progress) * 46px), calc(var(--feast-crumb-progress) * 128px))
     rotate(calc(var(--feast-crumb-progress) * -160deg));
 }
 .feast-crumbs > i:nth-child(3) {
-  left: 46%; top: 80%; width: clamp(4px, .45vw, 8px);
+  left: 88%; top: 65%; width: clamp(4px, .45vw, 8px);
   transform: translate(calc(var(--feast-crumb-progress) * 32px), calc(var(--feast-crumb-progress) * 78px))
     rotate(calc(var(--feast-crumb-progress) * 300deg));
 }

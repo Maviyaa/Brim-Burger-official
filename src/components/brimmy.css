@@ -23,13 +23,16 @@
 .brimmy-launcher::before { content: ''; position: absolute; pointer-events: none; left: 20px; top: 0; width: 34px; height: 3px; border-radius: 0 0 4px 4px; background: #f7c65d; }
 .brimmy-launcher:hover, .brimmy-launcher:focus-visible { border-color: #a88a4b; box-shadow: inset 0 1px 0 #ffffff15, 0 14px 34px #18251030, 0 3px 7px #18251015; }
 .brimmy-launcher:active { box-shadow: inset 0 2px 6px #0003, 0 6px 16px #18251020; }
-.site-footer .footer-fineprint { padding-bottom: max(174px, calc(150px + env(safe-area-inset-bottom))); }
 .brimmy-launcher[aria-expanded="true"] { visibility: hidden; }
 .brimmy-launcher-copy { position: relative; z-index: 2; min-width: 0; display: block; }
 .brimmy-launcher-copy strong { display: block; font-size: 1.25rem; font-weight: 800; letter-spacing: -.045em; line-height: 1.2; }
 .brimmy-launcher-caption { display: flex; align-items: center; gap: 6px; margin-top: 7px; color: #d3d9c8; font-size: .75rem; font-weight: 400; line-height: 1.4; }
 .brimmy-launcher-caption svg { width: 14px; height: 14px; flex-shrink: 0; color: #f7c65d; }
 .brimmy-launcher-mark { position: absolute; z-index: 1; display: block; width: 120px; height: 140px; right: 0; bottom: 4px; }
+/* Keep footer links clear while the mascot remains available to open chat. */
+.brimmy-launcher[data-compact="true"] { width: 56px; min-height: 56px; height: 56px; padding: 0; border-radius: 50%; bottom: max(12px, env(safe-area-inset-bottom)); }
+.brimmy-launcher[data-compact="true"]::before, .brimmy-launcher[data-compact="true"] .brimmy-launcher-copy, .brimmy-launcher[data-compact="true"] .brimmy-launcher-spark { display: none; }
+.brimmy-launcher[data-compact="true"] .brimmy-launcher-mark { width: 53px; height: 62px; right: 1px; bottom: 3px; }
 .brimmy-mascot { position: relative; display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 1px #141a101a); }
 .brimmy-mascot-body { transform-box: fill-box; transform-origin: 50% 100%; animation: brimmy-mascot-breathe 2.4s ease-in-out 2; }
 .brimmy-mascot-eyes { transform-box: fill-box; transform-origin: center; animation: brimmy-mascot-blink 4.8s linear 1; }

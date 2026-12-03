@@ -1,0 +1,85 @@
+﻿.page { background: #fafaf7; color: #1e211a; }
+/* Keep the content edges aligned with the site's header. */
+.shell { width: min(100%, 1536px); margin-inline: auto; padding-inline: clamp(24px, 4.7vw, 80px); }
+.page :is(a, button, summary):focus-visible { outline: 2px solid #927130; outline-offset: 5px; }
+.eyebrow { display: flex; align-items: center; gap: 12px; color: #616757; font-size: .75rem; font-weight: 700; line-height: 1.6; letter-spacing: .12em; text-transform: uppercase; }
+.eyebrow::before { content: ''; width: 25px; height: 2px; background: #cf9c34; flex: none; }
+.hero { display: grid; grid-template-columns: .95fr 1.05fr; align-items: center; gap: clamp(36px, 5vw, 72px); padding-block: 54px 44px; }
+.heroCopy { min-width: 0; padding-bottom: 20px; }
+.hero h1 { margin: 23px 0 25px; font-family: var(--font-display); font-size: clamp(52px, 5.2vw, 76px); line-height: 1.04; letter-spacing: -.045em; }
+.heroIntro { max-width: 490px; color: #5f6557; font-size: 1.125rem; line-height: 1.8; }
+.primaryButton { display: inline-flex; justify-content: center; align-items: center; min-height: 52px; padding: 14px 28px; margin-top: 29px; border: 1px solid #e1ad3f; border-radius: 6px; background: #f5c04d; color: #23271b; font-size: .9375rem; font-weight: 800; transition: background .18s, border-color .18s; }
+.primaryButton:hover { background: #fbd078; border-color: #d49a2c; }
+.heroPhoto { min-width: 0; margin: 0; }
+.heroPhoto > img { display: block; width: 100%; height: clamp(330px, 29vw, 425px); object-fit: cover; object-position: 48% center; border-radius: 12px; }
+.heroPhoto figcaption { padding-top: 12px; color: #69715e; font-size: .75rem; text-align: right; }
+.story { display: grid; grid-template-columns: .95fr 1.05fr; align-items: center; gap: clamp(36px, 5vw, 72px); padding-block: 33px 44px; position: relative; }
+.story::before { content: ''; position: absolute; top: 0; left: clamp(24px, 4.7vw, 80px); right: clamp(24px, 4.7vw, 80px); height: 1px; background: #daddd1; }
+.story h2 { margin-top: 13px; font-family: var(--font-body); font-size: clamp(28px, 2.4vw, 35px); font-weight: 800; line-height: 1.25; letter-spacing: -.035em; }
+.storyCopy > p { max-width: 620px; color: #5f6557; font-size: 1rem; line-height: 1.8; }
+.textLink { display: inline-block; margin-top: 16px; border-bottom: 1px solid #949b87; padding-bottom: 5px; font-size: .875rem; font-weight: 600; }
+.textLink:hover { border-color: #20221d; }
+.enquirySection { padding-block: 52px 58px; background: #f0f1eb; border-top: 1px solid #e0e4d7; scroll-margin-top: var(--header-height); }
+.enquiryGrid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(40px, 5vw, 72px); align-items: start; }
+.enquiryIntro { min-width: 0; padding-top: 11px; position: sticky; top: calc(var(--header-height) + 28px); }
+.enquiryIntro h2 { margin-top: 16px; font-family: var(--font-body); font-size: clamp(31px, 2.8vw, 39px); font-weight: 800; line-height: 1.2; letter-spacing: -.04em; }
+.enquiryLead { margin-top: 20px; max-width: 470px; color: #5e6653; font-size: 1.0625rem; line-height: 1.8; }
+.emailLink { display: inline-block; margin-top: 21px; padding-bottom: 5px; border-bottom: 1px solid #929c81; font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }
+.emailLink:hover { border-color: currentColor; }
+.questions { margin-top: 34px; max-width: 510px; }
+.questions > h3 { font-family: var(--font-body); font-size: 1rem; font-weight: 700; margin-bottom: 15px; }
+.questions details { border-top: 1px solid #d1d7c6; }
+.questions details:last-child { border-bottom: 1px solid #d1d7c6; }
+.questions summary { display: flex; justify-content: space-between; align-items: center; gap: 18px; min-height: 57px; padding-block: 17px; list-style: none; color: #404b34; font-size: .9375rem; font-weight: 600; cursor: pointer; }
+.questions summary::-webkit-details-marker { display: none; }
+.questions summary > span { flex: none; font-size: 20px; font-weight: 400; line-height: 1; transition: transform .18s; }
+.questions details[open] summary > span { transform: rotate(45deg); }
+.questions details > p { padding: 0 28px 19px 0; color: #5f6a53; font-size: .9375rem; line-height: 1.8; }
+@media (max-width: 1100px) {
+  .hero, .story, .enquiryGrid { gap: 36px; }
+  .hero h1 { font-size: clamp(48px, 5.5vw, 60px); }
+  .heroIntro { font-size: 1rem; }
+  .heroPhoto > img { height: 350px; }
+  .enquiryGrid { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+  .enquiryIntro h2 { font-size: 32px; }
+  .enquiryLead { font-size: 1rem; }
+  .questions summary { font-size: .875rem; }
+}
+@media (max-width: 900px) {
+  .enquiryGrid { grid-template-columns: 1fr; gap: 30px; }
+  .enquiryIntro { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; padding-top: 0; }
+  .enquiryIntro > .eyebrow, .enquiryIntro > h2, .enquiryLead, .emailLink { grid-column: 1; }
+  .emailLink { justify-self: start; }
+  .questions { grid-column: 2; grid-row: 1 / 5; margin-top: 0; max-width: none; }
+}
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; gap: 30px; padding-block: 35px 30px; }
+  .heroCopy { padding-bottom: 0; }
+  .hero h1 { font-size: clamp(48px, 8vw, 62px); margin-block: 18px 22px; }
+  .heroIntro { font-size: 1.0625rem; max-width: 520px; }
+  .primaryButton { margin-top: 23px; }
+  .heroPhoto > img { height: auto; aspect-ratio: 1.65; object-position: 48% 55%; }
+  .story { grid-template-columns: 1fr; gap: 20px; padding-block: 29px 36px; }
+  .story h2 { font-size: 29px; }
+  .storyCopy > p { font-size: 1rem; }
+  .enquirySection { padding-block: 36px 42px; }
+  .enquiryLead { font-size: 1rem; }
+}
+@media (max-width: 600px) {
+  .shell { padding-inline: 22px; }
+  .story::before { left: 22px; right: 22px; }
+  .enquiryIntro { display: block; }
+  .enquiryIntro h2 { font-size: 33px; }
+  .questions { margin-top: 28px; }
+  .questions summary { font-size: .9375rem; }
+}
+@media (max-width: 380px) {
+  .hero h1 { font-size: 46px; }
+  .heroIntro { font-size: 1rem; }
+  .enquiryIntro h2 { font-size: 30px; }
+  .eyebrow { font-size: .6875rem; letter-spacing: .1em; }
+  .emailLink { font-size: .9375rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page *, .page *::before, .page *::after { transition: none !important; }
+}

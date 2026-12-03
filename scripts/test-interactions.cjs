@@ -14,14 +14,16 @@ buildSync({
     contents: [
       "export { MenuExplorer } from './src/components/menu-explorer';",
       "export { LocationExplorer } from './src/components/location-explorer';",
+      "export { HomeLocations } from './src/components/home-locations';",
       "export { LocationsShowcase } from './src/components/locations-showcase';",
-      "export { projectPoint } from './src/components/globe-projection';",
+      "export { projectPoint, globeCameraDistance } from './src/components/globe-projection';",
       "export { ScrollFeast } from './src/components/scroll-feast';",
       "export { TastePicker } from './src/components/taste-picker';",
       "export { ScrollChoreography } from './src/components/scroll-choreography';",
       "export { SmoothScroll } from './src/components/smooth-scroll';",
       "export { AnimatedHero } from './src/components/animated-hero';",
       "export { EnquiryForm } from './src/components/enquiry-form';",
+      "export { Brimmy } from './src/components/brimmy';",
     ].join('\n'),
     resolveDir: root,
     loader: 'tsx',
@@ -71,8 +73,8 @@ dom.window.fetch = globalThis.fetch;
 
 // Import only after the DOM is established: ReactDOM detects it at module load.
 const React = require('react');
-const { render, fireEvent, cleanup, act } = require('@testing-library/react');
-const { MenuExplorer, LocationExplorer, LocationsShowcase, projectPoint, EnquiryForm, AnimatedHero, ScrollFeast, TastePicker, ScrollChoreography, SmoothScroll } = require(output);
+const { render, fireEvent, cleanup, act, within } = require('@testing-library/react');
+const { MenuExplorer, LocationExplorer, HomeLocations, LocationsShowcase, projectPoint, globeCameraDistance, EnquiryForm, AnimatedHero, ScrollFeast, TastePicker, ScrollChoreography, SmoothScroll, Brimmy } = require(output);
 let reducedPreference = false;
 let desktopMotionScene = true;
 dom.window.matchMedia = (query) => ({ matches: query.includes('reduced-motion') ? reducedPreference : query.includes('min-width') ? desktopMotionScene : true, media: query, addEventListener() {}, removeEventListener() {} });
@@ -241,6 +243,70 @@ try {
     }
     assert.ok(projectPoint(158,-38,-22,38).z<0);
   });
+
+  test('Perspective globe markers share the rendered sphere horizon and stay centred through zoom', () => {
+    const horizon=Math.acos(1/globeCameraDistance)*180/Math.PI;
+    const rim=projectPoint(horizon,0,0,0);
+    assert.ok(Math.abs(rim.x-585)<.0001,'The visible tangent lands on the 265px globe rim');
+    assert.ok(Math.abs(rim.z)<.0001);
+    assert.ok(projectPoint(horizon+1,0,0,0).z<0,'Markers beyond the perspective horizon must disappear');
+    assert.ok(projectPoint(horizon-1,0,0,0).z>0);
+    for(const zoom of [1,3,9.4]){
+      const centred=projectPoint(-.47,51.74,-.47,51.74,zoom);
+      assert.ok(Math.abs(centred.x-320)<.0001&&Math.abs(centred.y-320)<.0001);
+      assert.ok(centred.z>0);
+    }
+    const shifted=projectPoint(30,0,0,0);
+    assert.ok(shifted.x>320+265*.5,'Perspective enlarges the near surface compared with an orthographic map');
+  });
+
+  test('Globe keyboard rotation holds its camera on scroll and branch selection restores the UK view', () => immediateFrames(() => {
+    reducedPreference=true;
+    try {
+      const view=renderComponent(LocationsShowcase);
+      const globe=view.getByRole('group',{name:'Interactive Earth globe'});
+      const svg=view.container.querySelector('.locations-globe');
+      const initial=Number(svg.dataset.longitude);
+      fireEvent.keyDown(globe,{key:'ArrowRight'});
+      assert.equal(Number(svg.dataset.longitude),initial+8);
+      const pin=svg.querySelector('.globe-marker').getAttribute('transform');
+      fireEvent.scroll(dom.window);
+      assert.equal(svg.querySelector('.globe-marker').getAttribute('transform'),pin,'Scrolling must not overwrite manual exploration');
+      for(let i=0;i<30;i++)fireEvent.keyDown(globe,{key:'ArrowUp'});
+      assert.equal(Number(svg.dataset.latitude),75,'Camera stops before the pole flips');
+      fireEvent.keyDown(globe,{key:'Home'});
+      assert.equal(svg.dataset.longitude,'-22.00');
+      assert.equal(svg.dataset.zoom,'1.00');
+      fireEvent.click(view.getByRole('button',{name:/Edinburgh/}));
+      assert.equal(svg.dataset.zoom,'9.40');
+      assert.equal(svg.querySelector('.globe-marker').getAttribute('visibility'),'visible');
+      assert.equal(svg.querySelector('.globe-city-label text').textContent,'Edinburgh');
+    } finally {reducedPreference=false;}
+  }));
+
+  test('Globe drag supports touch exploration while vertical swipes remain page scrolling', () => immediateFrames(() => {
+    const view=renderComponent(LocationsShowcase);
+    const globe=view.getByRole('group',{name:'Interactive Earth globe'});
+    const svg=view.container.querySelector('.locations-globe');
+    const pointer=(type,x,y,pointerType='touch')=>{
+      const event=new dom.window.MouseEvent(type,{bubbles:true,clientX:x,clientY:y,button:0});
+      Object.defineProperties(event,{pointerId:{value:1},pointerType:{value:pointerType},isPrimary:{value:true}});
+      fireEvent(globe,event);
+    };
+    const initial=svg.dataset.longitude;
+    pointer('pointerdown',200,100);pointer('pointermove',204,190);pointer('pointerup',204,190);
+    assert.equal(svg.dataset.longitude,initial,'Vertical touch gestures must leave the globe alone');
+    pointer('pointerdown',200,100);pointer('pointermove',290,105);pointer('pointerup',290,105);
+    assert.notEqual(svg.dataset.longitude,initial,'Horizontal touch gestures rotate the globe');
+    const dragged=svg.dataset.longitude;
+    pointer('pointermove',350,105);
+    assert.equal(svg.dataset.longitude,dragged,'Released pointers must stop rotating');
+    pointer('pointerdown',100,100,'mouse');pointer('pointermove',140,180,'mouse');pointer('pointercancel',140,180,'mouse');
+    const cancelled=svg.dataset.longitude;
+    pointer('pointermove',240,180,'mouse');
+    assert.equal(svg.dataset.longitude,cancelled);
+    assert.equal(globe.dataset.dragging,undefined);
+  }));
 
   test('Animated hero starts on beef and routes each flavour correctly', () => {
     setUrl('/');
@@ -447,7 +513,7 @@ try {
     assert.ok(value('--feast-chomp-scale')<1,'A small compression sells the bite');
     assert.ok(value('--feast-crumb-opacity')>0);
     pose(1);
-    assert.equal(value('--feast-bite-reveal'),1,'The half-eaten photo remains after scrolling to the end');
+    assert.equal(value('--feast-bite-reveal'),1,'The small-bite photo remains after scrolling to the end');
     assert.equal(value('--feast-chomp-scale'),1,'The burger settles after the chomp');
     assert.equal(value('--feast-crumb-opacity'),0,'Crumbs finish fading');
     assert.equal(pose(.69),biting,'Reverse scrolling restores the exact bite and crumb pose');
@@ -459,7 +525,7 @@ try {
     assert.equal(view.container.querySelector('.feast-crumbs').getAttribute('aria-hidden'),'true');
     const bitten=view.container.querySelector('.feast-burger--bitten');
     assert.equal(bitten.getAttribute('aria-hidden'),'true','The replacement must not duplicate the image description');
-    assert.equal(bitten.getAttribute('src'),'/images/motion/burger-half-bitten-900.webp');
+    assert.equal(bitten.getAttribute('src'),'/images/motion/burger-bitten-900.webp');
     assert.ok(fs.existsSync(path.join(root,'public',bitten.getAttribute('src'))));
     assert.notEqual(section.dataset.biteReady,'true','The whole burger stays visible while the replacement loads');
     fireEvent.load(bitten);
@@ -896,12 +962,163 @@ try {
     assert.equal(view.getAllByRole('article').length, 51);
   });
 
+  test('Footer burger link opens beef and chicken together, then allows a narrower choice', () => {
+    setUrl('/menu/?category=burgers#menu-browse');
+    const view = renderComponent(MenuExplorer);
+    assert.equal(view.getAllByRole('article').length, 12);
+    assert.ok(view.getByRole('heading', { name: 'Brim Burger' }));
+    assert.ok(view.getByRole('heading', { name: 'The Chicken Run' }));
+    assert.equal(view.getByRole('button', { name: 'Burgers' }).getAttribute('aria-pressed'), 'true');
+    fireEvent.click(view.getByRole('button', { name: 'Chicken Burgers' }));
+    assert.equal(view.getAllByRole('article').length, 4);
+    assert.equal(view.queryByRole('heading', { name: 'Brim Burger' }), null);
+  });
+
+  test('Footer fries, sides and drinks links select their menu categories', () => {
+    for (const [category, label] of [['brim-fries', 'Brim Fries'], ['brim-sides', 'Brim Sides'], ['coolers-drinks', 'Coolers and Drinks']]) {
+      setUrl(`/menu/?category=${category}#menu-browse`);
+      const view = renderComponent(MenuExplorer);
+      assert.equal(view.getByRole('button', { name: label }).getAttribute('aria-pressed'), 'true');
+      assert.ok(view.getAllByRole('article').length > 0);
+      const productCategories = view.container.querySelectorAll('[data-menu-category]');
+      assert.equal(productCategories.length, view.getAllByRole('article').length);
+      assert.ok([...productCategories].every(element => element.textContent === label));
+      view.unmount();
+    }
+  });
+
+  test('Menu ingredient search ignores word order and clearing it retains the chosen category', () => {
+    setUrl('/menu/?category=beef-burgers');
+    const view = renderComponent(MenuExplorer);
+    const search = view.getByRole('searchbox', { name: 'Search the menu' });
+    fireEvent.change(search, { target: { value: '  CHEESE   oklahoma  ' } });
+    assert.equal(view.getAllByRole('article').length, 1);
+    assert.ok(view.getByRole('heading', { name: 'Oklahoma Onion Smash' }));
+    fireEvent.click(view.getByRole('button', { name: 'Clear search' }));
+    assert.equal(search.value, '');
+    assert.equal(document.activeElement, search);
+    assert.equal(view.getAllByRole('article').length, 8);
+    assert.equal(view.getByRole('combobox', { name: 'Choose a menu category' }).value, 'beef-burgers');
+  });
+
+  test('Menu category selector, tiles and browser history stay in sync without losing other URL parts', () => {
+    setUrl('/menu/?category=brim-fries&source=footer#menu-browse');
+    const view = renderComponent(MenuExplorer);
+    const select = view.getByRole('combobox', { name: 'Choose a menu category' });
+    fireEvent.change(select, { target: { value: 'chicken-burgers' } });
+    assert.equal(view.getAllByRole('article').length, 4);
+    assert.equal(view.getByRole('button', { name: 'Chicken Burgers' }).getAttribute('aria-pressed'), 'true');
+    assert.equal(new URLSearchParams(window.location.search).get('category'), 'chicken-burgers');
+    assert.equal(new URLSearchParams(window.location.search).get('source'), 'footer');
+    assert.equal(window.location.hash, '#menu-browse');
+    act(() => {
+      window.history.replaceState({}, '', '/menu/?category=beef-burgers');
+      window.dispatchEvent(new window.PopStateEvent('popstate'));
+    });
+    assert.equal(select.value, 'beef-burgers');
+    assert.equal(view.getAllByRole('article').length, 8);
+    fireEvent.click(view.getByRole('button', { name: 'Everything' }));
+    assert.equal(new URLSearchParams(window.location.search).has('category'), false);
+    assert.equal(select.value, 'all');
+    act(() => {
+      window.history.replaceState({}, '', '/menu/?category=not-a-category');
+      window.dispatchEvent(new window.PopStateEvent('popstate'));
+    });
+    assert.equal(view.getAllByRole('article').length, 51);
+    assert.equal(select.value, 'all');
+  });
+
+  test('Menu closer look shows the selected item and restores scrolling and focus on dismissal', () => {
+    // jsdom does not implement the browser's native top-layer dialog methods.
+    const prototype = dom.window.HTMLDialogElement.prototype;
+    const previousShow = prototype.showModal;
+    const previousClose = prototype.close;
+    const closedDialogs = [];
+    prototype.showModal = function () { this.setAttribute('open', ''); this.querySelector('button')?.focus(); };
+    prototype.close = function () { this.removeAttribute('open'); closedDialogs.push(this); };
+    try {
+      setUrl('/menu/?category=beef-burgers');
+      const view = render(React.createElement(React.StrictMode, null, React.createElement(MenuExplorer)));
+      const trigger = view.getByRole('button', { name: 'Take a closer look at Oklahoma Onion Smash' });
+      const previousOverflow = document.body.style.overflow;
+      trigger.focus();
+      fireEvent.click(trigger);
+      // Native close events are queued. Effect replay must not close a reopened dialog.
+      for (const closed of closedDialogs.splice(0)) fireEvent(closed, new dom.window.Event('close'));
+      let dialog = view.getByRole('dialog', { name: 'Oklahoma Onion Smash' });
+      assert.ok(within(dialog).getByRole('img', { name: 'Oklahoma Onion Smash' }));
+      assert.ok(within(dialog).getByText(/Onions smashed into a beef patty/));
+      assert.match(within(dialog).getByRole('link', { name: 'Find your BRIM' }).getAttribute('href'), /^\/locations\/?$/);
+      assert.equal(document.body.style.overflow, 'hidden');
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Close item details' }));
+      assert.equal(view.queryByRole('dialog'), null);
+      assert.equal(document.body.style.overflow, previousOverflow);
+      assert.equal(document.activeElement, trigger);
+      fireEvent.click(trigger);
+      dialog = view.getByRole('dialog');
+      fireEvent(dialog, new dom.window.Event('cancel', { bubbles: true, cancelable: true }));
+      assert.equal(view.queryByRole('dialog'), null);
+      assert.equal(document.activeElement, trigger);
+      fireEvent.click(trigger);
+      fireEvent.click(view.getByRole('dialog'));
+      assert.equal(view.queryByRole('dialog'), null);
+      assert.equal(document.body.style.overflow, previousOverflow);
+      assert.equal(view.getAllByRole('article').length, 8);
+      fireEvent.click(trigger);
+      view.unmount();
+      assert.equal(document.body.style.overflow, previousOverflow);
+    } finally {
+      cleanup();
+      prototype.showModal = previousShow;
+      prototype.close = previousClose;
+    }
+  });
+
+  test('Menu category rail controls scroll horizontally, disable at edges and honour reduced motion', () => {
+    setUrl('/menu/');
+    const view = renderComponent(MenuExplorer);
+    const rail = view.getByRole('group', { name: 'Menu categories' });
+    Object.defineProperties(rail, { clientWidth: { value: 600, configurable: true }, scrollWidth: { value: 1500, configurable: true } });
+    const calls = [];
+    rail.scrollBy = options => calls.push(options);
+    fireEvent(window, new window.Event('resize'));
+    const next = view.getByRole('button', { name: 'More menu categories' });
+    const previous = view.getByRole('button', { name: 'Previous menu categories' });
+    assert.equal(previous.disabled, true);
+    assert.equal(next.disabled, false);
+    fireEvent.click(next);
+    assert.equal(calls[0].left, 390);
+    assert.equal(calls[0].behavior, 'smooth');
+    rail.scrollLeft = 900;
+    fireEvent.scroll(rail);
+    assert.equal(next.disabled, true);
+    assert.equal(previous.disabled, false);
+    try {
+      reducedPreference = true;
+      fireEvent.click(previous);
+      assert.equal(calls[1].left, -390);
+      assert.equal(calls[1].behavior, 'instant');
+    } finally { reducedPreference = false; }
+  });
+
+  test('Join us opens Careers while general enquiries remain selectable', () => {
+    setUrl('/contact/?type=Careers#contact-form');
+    const view = renderComponent(EnquiryForm, { variant: 'contact' });
+    assert.ok(view.getByRole('form', { name: 'Contact enquiry' }));
+    assert.ok(view.getByRole('heading', { name: 'Send us a note' }));
+    const enquiryType = view.container.querySelector('#enquiry-type');
+    assert.equal(enquiryType.value, 'Careers');
+    assert.ok(view.container.querySelector('#contact-form'));
+    fireEvent.change(enquiryType, { target: { value: 'General enquiry' } });
+    assert.equal(enquiryType.value, 'General enquiry');
+  });
+
   test('Location deep link and branch selection update details and URL', () => {
     setUrl('/locations/?branch=uk-edinburgh');
     const view = renderComponent(LocationExplorer);
-    assert.ok(view.getByRole('heading',{name:/FIND YOUR/,level:1}));
+    assert.ok(view.getByRole('heading',{name:'BRIM NEAR YOU',level:1}));
     assert.ok(view.getByRole('img',{name:/Globe highlighting Edinburgh/}));
-    assert.equal(view.container.querySelector('.locations-globe').dataset.zoom,'9.40');
+    assert.equal(view.container.querySelector('.locations-globe').dataset.zoom,'1.00');
     assert.ok(view.getByRole('heading', { name: 'Edinburgh', level: 2 }));
     assert.ok(view.getByText('99 Nicolson Street, Edinburgh, EH8 9BY'));
     fireEvent.click(view.getByRole('button', { name: /^Luton/ }));
@@ -912,28 +1129,139 @@ try {
     assert.match(directions.href, /destination=51\.8749,-0\.3982/);
   });
 
+  test('Home cards open the matching details and globe selection for all six restaurants', () => {
+    setUrl('/');
+    const home = renderComponent(HomeLocations);
+    assert.ok(home.getByRole('heading', { name: 'UK LOCATIONS.', level: 2 }));
+    const links = home.getAllByRole('link', { name: /^View location/ });
+    assert.equal(links.length, 6);
+    assert.equal(home.queryByRole('group', { name: 'Interactive Earth globe' }), null);
+    assert.equal(home.queryByText(/Coming soon/), null);
+    const journeys = links.map(link => ({
+      name: link.querySelector('h3').textContent,
+      address: link.querySelector('address').textContent,
+      href: link.getAttribute('href'),
+    }));
+    assert.deepEqual(journeys.map(journey => journey.name), ['Hemel Hempstead', 'Luton', 'High Barnet', 'Hammersmith', 'Edgware Road', 'Edinburgh']);
+    home.unmount();
+    for (const journey of journeys) {
+      setUrl(journey.href);
+      const destination = renderComponent(LocationExplorer);
+      assert.ok(destination.getByRole('heading', { name: journey.name, level: 2 }));
+      assert.ok(destination.getByText(journey.address));
+      assert.ok(destination.getByRole('img', { name: `Globe highlighting ${journey.name}, United Kingdom` }));
+      assert.equal(destination.container.querySelector('.locations-globe').dataset.zoom, '1.00');
+      assert.ok(destination.getByRole('link', { name: /^Get directions/ }));
+      destination.unmount();
+    }
+  });
+
+  test('The Locations page opens on the full black globe when no branch is requested', () => {
+    setUrl('/locations/');
+    const view = renderComponent(LocationExplorer);
+    assert.ok(view.getByRole('heading', { name: 'BRIM NEAR YOU', level: 1 }));
+    assert.equal(view.getByRole('button', { name: 'World' }).getAttribute('aria-pressed'), 'true');
+    assert.equal(view.container.querySelector('.locations-globe').dataset.zoom, '1.00');
+  });
+
   test('Coming-soon restaurants do not offer misleading directions', () => {
     setUrl('/locations/');
     const view = renderComponent(LocationExplorer);
     fireEvent.click(view.getByRole('button', { name: /^Ilford Lane/ }));
     assert.ok(view.getByRole('heading', { name: 'Ilford Lane', level: 2 }));
     assert.equal(view.queryByRole('link', { name: /^Get directions/ }), null);
-    assert.ok(view.getByText(/Opening details will be announced soon/));
+    const card = within(view.getByRole('article', { name: 'Ilford Lane branch details' }));
+    assert.ok(card.getByText(/Opening details will be announced soon/));
+    assert.equal(card.queryByRole('link', { name: /Directions|reviews|Call/ }), null);
+  });
+
+  test('Location filters keep the list, mobile selector, preview and branch cards in sync', () => {
+    setUrl('/locations/?branch=uk-edinburgh');
+    const view = renderComponent(LocationExplorer);
+    const rail = () => within(view.getByRole('region', { name: 'Browse branch cards' }));
+    const branches = () => within(view.getByRole('group', { name: 'Choose your BRIM location' }));
+    assert.equal(rail().getAllByRole('article').length, 8);
+    fireEvent.click(view.getByRole('button', { name: 'Open', exact: true }));
+    assert.equal(branches().getAllByRole('button').length, 6);
+    assert.equal(rail().getAllByRole('article').length, 6);
+    assert.ok(view.getByRole('heading', { name: 'Edinburgh', level: 2 }));
+    fireEvent.click(view.getByRole('button', { name: 'Coming soon', exact: true }));
+    assert.equal(branches().getAllByRole('button').length, 2);
+    assert.equal(rail().getAllByRole('article').length, 2);
+    assert.equal(view.getByRole('combobox', { name: 'Choose your BRIM' }).options.length, 2);
+    assert.ok(view.getByRole('heading', { name: 'Ilford Lane', level: 2 }));
+    assert.equal(new URL(dom.window.location.href).searchParams.get('branch'), 'uk-ilford-lane');
+    assert.equal(view.queryByRole('link', { name: /directions|reviews|Call/i }), null);
+    fireEvent.change(view.getByRole('combobox', { name: 'Choose your BRIM' }), { target: { value: 'uk-leicester' } });
+    assert.ok(view.getByRole('heading', { name: 'Leicester', level: 2 }));
+    fireEvent.click(view.getByRole('button', { name: 'All', exact: true }));
+    assert.equal(rail().getAllByRole('article').length, 8);
+    assert.ok(view.getByRole('heading', { name: 'Leicester', level: 2 }));
+    fireEvent.click(view.getByRole('button', { name: 'Open', exact: true }));
+    assert.ok(view.getByRole('heading', { name: 'Hemel Hempstead', level: 2 }));
+  });
+
+  test('Branch photo selection updates the preview, URL, call, reviews and details focus', () => {
+    setUrl('/locations/');
+    const view = renderComponent(LocationExplorer);
+    fireEvent.click(view.getByRole('button', { name: 'Select Luton on globe' }));
+    assert.ok(view.getByRole('heading', { name: 'Luton', level: 2 }));
+    assert.equal(new URL(dom.window.location.href).searchParams.get('branch'), 'uk-luton');
+    const preview = within(view.getByRole('article', { name: 'Luton location preview' }));
+    assert.match(preview.getByRole('img').src, /store-counter/);
+    assert.match(preview.getByRole('link', { name: /Get directions/ }).href, /51\.8749,-0\.3982/);
+    const card = view.getByRole('article', { name: 'Luton branch details' });
+    assert.equal(card.dataset.selected, 'true');
+    assert.equal(within(card).getByRole('link', { name: /Call/ }).getAttribute('href'), 'tel:01582958860');
+    assert.match(within(card).getByRole('link', { name: /reviews/ }).href, /Brim%20Burgers%20Luton/);
+    let scrolled;
+    card.scrollIntoView = options => { scrolled = options; };
+    fireEvent.click(preview.getByRole('button', { name: 'See branch details' }));
+    assert.equal(scrolled.inline, 'center');
+    assert.equal(document.activeElement, card);
+  });
+
+  test('Branch carousel buttons and keyboard scroll within bounds and respect reduced motion', () => {
+    setUrl('/locations/');
+    const view = renderComponent(LocationExplorer);
+    const rail = view.getByRole('region', { name: 'Browse branch cards' });
+    Object.defineProperties(rail, { clientWidth: { value: 900, configurable: true }, scrollWidth: { value: 3500, configurable: true }, scrollLeft: { value: 0, writable: true, configurable: true } });
+    rail.firstElementChild.getBoundingClientRect = () => ({ width: 420 });
+    const moves = [];
+    rail.scrollBy = options => { moves.push(options); rail.scrollLeft = Math.max(0, Math.min(2600, rail.scrollLeft + options.left)); };
+    fireEvent.scroll(rail);
+    assert.equal(view.getByRole('button', { name: 'Previous branches' }).disabled, true);
+    assert.equal(view.getByRole('button', { name: 'Next branches' }).disabled, false);
+    fireEvent.click(view.getByRole('button', { name: 'Next branches' }));
+    assert.equal(moves.at(-1).left, 440);
+    fireEvent.scroll(rail);
+    assert.equal(view.getByRole('button', { name: 'Previous branches' }).disabled, false);
+    reducedPreference = true;
+    try {
+      fireEvent.keyDown(rail, { key: 'ArrowLeft' });
+      assert.equal(moves.at(-1).left, -440);
+      assert.equal(moves.at(-1).behavior, 'instant');
+      rail.scrollLeft = 2600;
+      fireEvent.scroll(rail);
+      assert.equal(view.getByRole('button', { name: 'Next branches' }).disabled, true);
+    } finally { reducedPreference = false; }
   });
 
   test('Location selection follows a valid browser-history query change', () => {
     setUrl('/locations/?branch=uk-luton');
     const view = renderComponent(LocationExplorer);
+    fireEvent.click(view.getByRole('button', { name: 'Coming soon', exact: true }));
     act(() => {
       dom.window.history.replaceState(dom.window.history.state, '', '/locations/?branch=uk-edinburgh');
       dom.window.dispatchEvent(new dom.window.PopStateEvent('popstate'));
     });
     assert.ok(view.getByRole('heading', { name: 'Edinburgh', level: 2 }));
+    assert.equal(view.getByRole('button', { name: 'All', exact: true }).getAttribute('aria-pressed'), 'true');
   });
 
   test('Whitespace-only name/message show validation and create no draft', () => {
     setUrl('/contact/');
-    const view = renderComponent(EnquiryForm);
+    const view = renderComponent(EnquiryForm, { variant: 'contact' });
     const name = view.getByLabelText(/Your name/);
     const message = view.getByLabelText(/Your message/);
     fireEvent.change(name, { target: { value: '   ' } });
@@ -953,7 +1281,7 @@ try {
 
   test('Valid enquiry prepares encoded email draft without sending', () => {
     setUrl('/contact/');
-    const view = renderComponent(EnquiryForm);
+    const view = renderComponent(EnquiryForm, { variant: 'contact' });
     fireEvent.change(view.getByLabelText(/Your name/), { target: { value: 'Ayesha & Ali' } });
     fireEvent.change(view.getByLabelText(/Email address/), { target: { value: 'ayesha@example.com' } });
     fireEvent.change(view.getByLabelText(/Phone number/), { target: { value: '+44 1234 567890' } });
@@ -973,12 +1301,79 @@ try {
 
   test('Franchising selection reveals proposed location and experience inputs', () => {
     setUrl('/contact/');
-    const view = renderComponent(EnquiryForm);
+    const view = renderComponent(EnquiryForm, { variant: 'contact' });
     const enquiryType = view.getByLabelText('What’s it about?');
     fireEvent.change(enquiryType, { target: { value: 'Franchising' } });
     assert.equal(view.getByLabelText(/Proposed location/).tagName, 'INPUT');
     assert.ok(view.getByLabelText(/A little about your experience/));
     assert.equal(view.queryByLabelText(/^Restaurant/), null);
+  });
+
+  test('Dedicated franchise form validates and prepares the location and experience in its email draft', () => {
+    setUrl('/franchising/?type=Careers');
+    const view = renderComponent(EnquiryForm, { defaultType: 'Franchising', variant: 'franchise' });
+    const form = view.getByRole('form', { name: 'Franchise enquiry' });
+    assert.equal(view.queryByLabelText('What’s it about?'), null);
+    assert.equal(form.elements.namedItem('type').value, 'Franchising');
+    assert.equal(view.getAllByRole('group').length, 2);
+    fireEvent.change(view.getByLabelText(/Your name/), { target: { value: '   ' } });
+    fireEvent.change(view.getByLabelText(/Email address/), { target: { value: 'franchise@example.com' } });
+    fireEvent.change(view.getByLabelText(/Your message/), { target: { value: '   ' } });
+    fireEvent.submit(form);
+    assert.equal(view.queryByRole('status'), null);
+    assert.equal(view.getByLabelText(/Your name/).validity.customError, true);
+    fireEvent.input(view.getByLabelText(/Your name/), { target: { value: 'Franchise Test' } });
+    fireEvent.input(view.getByLabelText(/Your message/), { target: { value: 'I would like to discuss bringing BRIM to my town.' } });
+    fireEvent.change(view.getByLabelText(/Proposed location/), { target: { value: 'Manchester' } });
+    fireEvent.change(view.getByLabelText(/A little about your experience/), { target: { value: 'Hospitality & operations' } });
+    fireEvent.submit(form);
+    const draft = view.getByRole('link', { name: 'open the draft here' }).getAttribute('href');
+    const query = new URLSearchParams(draft.split('?')[1]);
+    assert.equal(query.get('subject'), 'BRIM — Franchising');
+    assert.match(query.get('body'), /Proposed location: Manchester/);
+    assert.match(query.get('body'), /Experience: Hospitality & operations/);
+    assert.ok(view.getByRole('status'));
+    fireEvent.change(view.getByLabelText(/Proposed location/), { target: { value: 'Leeds' } });
+    assert.equal(view.queryByRole('status'), null);
+    assert.equal(dom.window.location.origin, 'https://brim.test');
+  });
+
+  test('Footer compacts Brimmy, preserves chat access, and restores the launcher on leaving', () => {
+    const original = globalThis.IntersectionObserver;
+    const footer = document.createElement('footer');
+    footer.id = 'site-footer';
+    document.body.append(footer);
+    let notify, observed, disconnected = false;
+    globalThis.IntersectionObserver = class {
+      constructor(callback) { notify = callback; }
+      observe(element) { observed = element; }
+      disconnect() { disconnected = true; }
+    };
+    try {
+      const view = renderComponent(Brimmy);
+      const launcher = view.getByRole('button', { name: 'Ask Brimmy' });
+      assert.equal(observed, footer);
+      assert.equal(launcher.dataset.compact, 'false');
+      act(() => notify([{ isIntersecting: true }]));
+      assert.equal(launcher.dataset.compact, 'true');
+      const dialog = view.container.querySelector('dialog');
+      dialog.showModal = function () { this.setAttribute('open', ''); };
+      dialog.close = function () { this.removeAttribute('open'); };
+      fireEvent.click(launcher);
+      assert.equal(dialog.open, true);
+      assert.equal(launcher.getAttribute('aria-expanded'), 'true');
+      fireEvent.click(view.getByRole('button', { name: 'Close chat' }));
+      assert.equal(dialog.open, false);
+      assert.equal(launcher.dataset.compact, 'true');
+      act(() => notify([{ isIntersecting: false }]));
+      assert.equal(launcher.dataset.compact, 'false');
+      view.unmount();
+      assert.equal(disconnected, true);
+    } finally {
+      cleanup();
+      footer.remove();
+      globalThis.IntersectionObserver = original;
+    }
   });
 
   console.log(`\n${passed} component interaction checks passed. No network requests or messages sent.`);
