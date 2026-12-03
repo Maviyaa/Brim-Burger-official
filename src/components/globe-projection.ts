@@ -2,6 +2,10 @@
 import region from '@/data/globe-uk.json';
 
 const radians = Math.PI / 180;
+// A finite camera distance gives the Earth visible perspective foreshortening.
+// Geography and branch markers share this camera and its visible horizon.
+export const globeCameraDistance = 3.2;
+const perspectiveScale = Math.sqrt(globeCameraDistance * globeCameraDistance - 1);
 const toVectors = (points: number[][]) => points.map(([lng, lat]) => {
   const phi = lat * radians, theta = lng * radians;
   return [Math.cos(phi) * Math.sin(theta), Math.sin(phi), Math.cos(phi) * Math.cos(theta)];
@@ -11,10 +15,12 @@ const localVectors = toVectors(region.points);
 
 export function projectPoint(lng: number, lat: number, cameraLng: number, cameraLat: number, zoom = 1) {
   const phi = lat * radians, delta = (lng - cameraLng) * radians, tilt = cameraLat * radians;
+  const depth = Math.sin(phi) * Math.sin(tilt) + Math.cos(phi) * Math.cos(delta) * Math.cos(tilt);
+  const perspective = perspectiveScale / (globeCameraDistance - depth);
   return {
-    x: 320 + 265 * zoom * Math.cos(phi) * Math.sin(delta),
-    y: 320 - 265 * zoom * (Math.sin(phi) * Math.cos(tilt) - Math.cos(phi) * Math.cos(delta) * Math.sin(tilt)),
-    z: Math.sin(phi) * Math.sin(tilt) + Math.cos(phi) * Math.cos(delta) * Math.cos(tilt),
+    x: 320 + 265 * zoom * perspective * Math.cos(phi) * Math.sin(delta),
+    y: 320 - 265 * zoom * perspective * (Math.sin(phi) * Math.cos(tilt) - Math.cos(phi) * Math.cos(delta) * Math.sin(tilt)),
+    z: depth - 1 / globeCameraDistance,
   };
 }
 
@@ -27,12 +33,18 @@ export function globeView(cameraLng: number, cameraLat: number, zoom = 1) {
     for (const [x, y, z] of points) {
       const rx = x * cy - z * sy, rz = x * sy + z * cy;
       const depth = y * sp + rz * cp;
-      if (depth <= .015) continue;
-      const px = 320 + rx * 265 * zoom, py = 320 - (y * cp - rz * sp) * 265 * zoom;
+      if (depth <= 1 / globeCameraDistance) continue;
+      const perspective = perspectiveScale / (globeCameraDistance - depth);
+      const px = 320 + rx * 265 * zoom * perspective, py = 320 - (y * cp - rz * sp) * 265 * zoom * perspective;
       if (Math.hypot(px - 320, py - 320) > 268) continue;
       const dot = `M${px.toFixed(1)} ${py.toFixed(1)}h.1`;
       if (local) detail += dot;
-      else paths[Math.min(3, Math.floor(depth * 4))] += dot;
+      else {
+        const ry = y * cp - rz * sp;
+        const light = Math.max(0, rx * -.55 + ry * .65 + depth * .52);
+        const brightness = Math.min(.999, .15 + .6 * light + .25 * depth);
+        paths[Math.floor(brightness * 4)] += dot;
+      }
     }
   };
   if (zoom < 4) dots(vectors, false);

@@ -1,0 +1,74 @@
+.location-studio.locations-showcase { padding: 44px 0 48px; background: #f7f6f4; color: #10110f; }
+.location-studio .locations-showcase-inner { width: min(100%, 1160px); padding-inline: clamp(22px, 3.4vw, 40px); }
+.location-studio .locations-showcase-heading { display: block; text-align: center; margin-bottom: 32px; }
+.location-studio .locations-kicker { color: #ca461d; font-size: .6875rem; font-weight: 800; letter-spacing: .32em; line-height: 1.8; text-transform: uppercase; }
+.location-studio .locations-showcase-heading .locations-showcase-title { margin: 9px 0 0; font-family: var(--font-body); font-size: clamp(44px, 5.6vw, 72px); font-weight: 800; line-height: 1.03; letter-spacing: -.065em; }
+.locations-status-filter { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; margin-top: 26px; padding: 5px; border: 1px solid #deded7; border-radius: 30px; background: #fff; box-shadow: 0 3px 9px #191c1504; }
+.locations-status-filter > button { min-height: 40px; padding: 9px 21px; border: 0; border-radius: 24px; background: transparent; color: #64695d; font-size: .8125rem; font-weight: 600; line-height: 1.4; transition: background .2s, color .2s; }
+.locations-status-filter > button:hover { color: #181a16; background: #f1f1ed; }
+.locations-status-filter > button[aria-pressed="true"] { color: #fff; background: #11130f; }
+.location-studio .locations-atlas { grid-template-columns: minmax(195px, .92fr) minmax(280px, 1.65fr) minmax(270px, 1.12fr); gap: 25px; align-items: center; }
+.locations-sidebar { align-self: center; min-width: 0; padding-bottom: 45px; }
+.locations-sidebar-label { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 13px; color: #767d6e; font-size: .6875rem; font-weight: 700; letter-spacing: .18em; line-height: 1.5; text-transform: uppercase; }
+.locations-sidebar-label > span { font-size: .6875rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.locations-studio-branches { max-height: 365px; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: #dadbd5 transparent; border-left: 1px solid #deded8; }
+.locations-studio-branches > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 61px; padding: 12px 10px 12px 12px; border: 0; border-left: 2px solid transparent; background: transparent; color: #333531; text-align: left; transition: background .2s, border-color .2s; }
+.locations-studio-branches > button:hover { background: #eeede9; }
+.locations-studio-branches > button[aria-pressed="true"] { background: #fff; border-left-color: #ee6135; color: #10120f; box-shadow: 0 3px 10px #20241b05; }
+.locations-branch-number { flex-shrink: 0; color: #9a9b96; font-size: .6875rem; font-weight: 700; }
+.locations-studio-branches > button[aria-pressed="true"] .locations-branch-number { color: #df5529; }
+.locations-branch-name { flex: 1; min-width: 0; }
+.locations-branch-name strong { display: block; font-size: .9375rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.35; text-wrap: balance; }
+.locations-branch-name small { display: block; margin-top: 1px; color: #74776e; font-size: .75rem; line-height: 1.4; }
+.locations-branch-pointer { display: none; flex-shrink: 0; color: #e75b2e; font-size: 19px; }
+.locations-studio-branches > button[aria-pressed="true"] .locations-branch-pointer { display: block; }
+.location-studio .locations-globe-panel { position: static; top: auto; display: flex; flex-direction: column; min-width: 0; }
+.location-studio .earth-viewport { order: 1; width: 100%; max-width: none; margin-inline: 0; aspect-ratio: 1; }
+.location-studio .locations-globe { filter: drop-shadow(0 9px 13px #19223512) drop-shadow(0 0 3px #8492ad40); }
+.location-studio .globe-marker-halo { transform-box: fill-box; transform-origin: center; animation: locations-pin-pulse 1.8s ease-out 2; }
+@keyframes locations-pin-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 65% { transform: scale(1.45); opacity: .25; } }
+.location-studio .locations-globe .globe-city-label, .location-studio .locations-globe .globe-city-leader { display: none; }
+.location-studio .locations-globe-caption { order: 2; display: block; margin: -11px -10px 0; padding: 0; text-align: center; }
+.location-studio .locations-globe-caption > p { color: #73796c; font-size: .8125rem; line-height: 1.7; }
+.location-studio .locations-globe-caption strong { display: inline; font-family: var(--font-body); font-size: inherit; font-weight: 700; line-height: inherit; letter-spacing: -.015em; color: #41443c; }
+.location-studio .locations-globe-caption span { display: inline; margin: 0; font-size: inherit; color: #73796c; }
+.location-studio .locations-globe-country { order: 3; justify-content: center; display: flex; padding: 11px 0 0; border: 0; }
+.location-studio .locations-globe-country > span { display: none; }
+.location-studio .globe-view-controls { margin: 0; padding: 3px; border: 1px solid #dfdfd8; border-radius: 24px; background: #eeeee8; }
+.location-studio .globe-view-controls > button { min-height: 34px; padding: 6px 13px; border-radius: 20px; font-size: .75rem; color: #616957; }
+.location-studio .globe-view-controls > button[aria-pressed="true"] { background: #fff; color: #23291d; box-shadow: 0 2px 4px #0000000a; }
+.location-studio .earth-interaction-hint { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.location-studio .earth-interaction-hint > span:first-child { font-size: 14px; color: #6d7264; }
+.location-studio :focus-visible { outline-color: #d34b1e; }
+@media (max-width: 1000px) and (min-width: 761px) {
+  .location-studio .locations-atlas { grid-template-columns: minmax(0, 1.3fr) minmax(270px, 1fr); gap: 24px 30px; }
+  .locations-sidebar { grid-column: 1 / -1; grid-row: 1; padding-bottom: 0; }
+  .location-studio .locations-globe-panel { grid-column: 1; grid-row: 2; }
+  .location-studio .locations-atlas > article { grid-column: 2; grid-row: 2; }
+  .locations-studio-branches { display: flex; gap: 6px; max-height: none; overflow: auto; border: 0; padding-bottom: 8px; scroll-snap-type: x proximity; }
+  .locations-studio-branches > button { flex: 0 0 205px; border: 1px solid #e1e2db; border-radius: 8px; scroll-snap-align: start; }
+  .locations-studio-branches > button[aria-pressed="true"] { border-color: #e77753; }
+  .location-studio .earth-viewport { width: 100%; margin-inline: 0; }
+}
+@media (max-width: 760px) {
+  .location-studio.locations-showcase { padding-block: 38px 34px; }
+  .location-studio .locations-showcase-heading { margin-bottom: 26px; }
+  .location-studio .locations-kicker { max-width: 330px; margin-inline: auto; font-size: .625rem; letter-spacing: .2em; }
+  .location-studio .locations-showcase-heading .locations-showcase-title { margin-top: 12px; font-size: clamp(35px, 9.1vw, 62px); }
+  .locations-status-filter { margin-top: 23px; }
+  .locations-status-filter > button { padding-inline: 16px; font-size: .75rem; min-height: 36px; }
+  .location-studio .locations-atlas { grid-template-columns: minmax(0, 1fr); gap: 25px; }
+  .locations-sidebar { display: none; }
+  .location-studio .locations-globe-panel { max-width: 470px; width: 100%; margin-inline: auto; }
+  .location-studio .locations-mobile-select { order: 0; display: block; width: 100%; margin: 0; }
+  .location-studio .locations-mobile-select > label { font-size: .8125rem; color: #707369; margin-bottom: 7px; }
+  .location-studio .locations-mobile-select > select { min-height: 46px; padding-block: 10px; border: 1px solid #deded7; border-radius: 9px; background: #fff; font-size: .9375rem; }
+  .location-studio .locations-mobile-select > span { bottom: 21px; }
+  .location-studio .earth-viewport { width: 106%; margin: 2px -3% 0; max-width: none; }
+  .location-studio .locations-globe-caption { margin-top: -8px; }
+  .location-studio .locations-globe-country { flex-wrap: nowrap; padding-top: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .locations-status-filter > button, .locations-studio-branches > button { transition: none; }
+  .location-studio .globe-marker-halo { animation: none; }
+}

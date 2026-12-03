@@ -75,8 +75,8 @@ export function ScrollFeast() {
               srcSet="/images/motion/burger-480.webp 480w, /images/motion/burger-900.webp 854w"
               alt="The BRIM Burger with double American cheese, gherkins and signature sauces"
               width="854" height="615" loading="lazy" sizes="(max-width: 900px) 96vw, 62vw"/>
-            <FoodImage className="feast-burger--bitten" src="/images/motion/burger-half-bitten-900.webp"
-              srcSet="/images/motion/burger-half-bitten-480.webp 480w, /images/motion/burger-half-bitten-900.webp 900w"
+            <FoodImage className="feast-burger--bitten" src="/images/motion/burger-bitten-900.webp"
+              srcSet="/images/motion/burger-bitten-480.webp 480w, /images/motion/burger-bitten-900.webp 900w"
               alt="" aria-hidden="true" width="900" height="648" loading="lazy"
               sizes="(max-width: 900px) 96vw, 62vw"
               onLoad={() => setBiteReady(true)} onError={() => setBiteReady(false)}/>

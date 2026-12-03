@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { LocationExplorer } from '@/components/location-explorer';
+import { HalalAssurance } from '@/components/halal-assurance';
 
 export const metadata: Metadata = {
   title: 'Find Your BRIM',
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function LocationsPage() {
-  return <LocationExplorer />;
+  return <><LocationExplorer /><HalalAssurance /></>;
 }

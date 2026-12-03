@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { PinIcon } from './icons';
+import './header.css';
 
-const links = [{ href: '/menu/', label: 'The menu' }, { href: '/locations/', label: 'Locations' }, { href: '/franchising/', label: 'Franchising' }, { href: '/contact/', label: 'Get in touch' }];
+const links = [{ href: '/', label: 'Home' }, { href: '/menu/', label: 'Menu' }, { href: '/locations/', label: 'Locations' }, { href: '/franchising/', label: 'Franchising' }, { href: '/contact/', label: 'Contact' }];
 
 export function Header() {
   const pathname = usePathname();
@@ -25,7 +26,7 @@ export function Header() {
     </header>
     <dialog ref={dialog} id="mobile-navigation" className="mobile-menu" onCancel={close} onClose={() => { setOpen(false); document.body.style.overflow = ''; }}>
       <div className="mobile-menu-top"><img src="/images/brand/brim-logo-small.webp" alt="BRIM" width="106" height="46"/><button aria-label="Close navigation" className="close-menu" onClick={close}>×</button></div>
-      <nav aria-label="Mobile navigation"><Link href="/" onClick={close}>Home</Link>{links.map(({href,label}) => <Link key={href} href={href} onClick={close}>{label}</Link>)}</nav>
+      <nav aria-label="Mobile navigation">{links.map(({href,label}) => <Link key={href} href={href} onClick={close} aria-current={pathname.replace(/\/$/, '') === href.replace(/\/$/, '') ? 'page' : undefined}>{label}</Link>)}</nav>
       <p className="eyebrow">Big juicy burgers. Big plans.</p>
       <a className="mobile-email" href="mailto:info@brimburgers.com">info@brimburgers.com</a>
     </dialog>

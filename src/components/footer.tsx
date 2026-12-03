@@ -1,74 +1,85 @@
 ﻿import Link from 'next/link';
-import { PinIcon, Star } from './icons';
-import { FooterMotion } from './footer-motion';
-import './footer.css';
+import { PinIcon } from './icons';
+import styles from './footer.module.css';
 
-const footerLinks = [
-  { href: '/menu/', label: 'The menu' },
-  { href: '/locations/', label: 'Our restaurants' },
+const siteLinks = [
+  { href: '/', label: 'Home' },
+  { href: '/menu/', label: 'Menu' },
   { href: '/franchising/', label: 'Franchising' },
-  { href: '/contact/', label: 'Get in touch' },
+  { href: '/contact/', label: 'Contact' },
+];
+const menuLinks = [
+  { category: 'burgers', label: 'Burgers' },
+  { category: 'brim-fries', label: 'Fries' },
+  { category: 'brim-sides', label: 'Sides' },
+  { category: 'coolers-drinks', label: 'Drinks' },
 ];
 
 export function Footer() {
   return (
-    <FooterMotion>
-      <div className="footer-inner">
-        <div className="footer-invitation">
-          <div className="footer-heading">
-            <p className="footer-eyebrow">Good food. Good company.</p>
-            <h2><span>STILL</span>{' '}<span className="footer-heading-outline">HUNGRY?</span></h2>
+    <footer id="site-footer" className={`site-footer ${styles.footer}`}>
+      <div className={styles.inner}>
+        <div className={styles.content}>
+          <div className={styles.brandPanel}>
+            <div className={styles.brandTop}>
+              <Link href="/" className={styles.logo} aria-label="BRIM home">
+                <img src="/images/brand/brim-logo-small.webp" alt="BRIM — Big Juicy Burgers" width="240" height="105" loading="lazy" decoding="async" />
+              </Link>
+              <span className={styles.burgerStamp} aria-hidden="true">
+                <img src="/images/menu/brim-burger.webp" alt="" width="720" height="720" loading="lazy" decoding="async" />
+              </span>
+            </div>
+            <p className={styles.brandStatement}>SMALL TALK.<br />BIG BURGERS.</p>
+            <p className={styles.brandCaption}>Made for your cravings.</p>
+            <Link href="/locations/" className={styles.findLink}><PinIcon />Find your BRIM</Link>
           </div>
-          <div className="footer-invitation-aside">
-            <Star className="footer-star" />
-            <p>Big juicy burgers. Loaded fries.<br />Your next good bite starts here.</p>
-            <div className="footer-actions">
-              <Link href="/menu/" className="footer-action footer-action--primary">Explore the menu</Link>
-              <Link href="/locations/" className="footer-action footer-action--secondary"><PinIcon />Find a BRIM</Link>
+
+          <div className={styles.navigation}>
+            <nav aria-labelledby="footer-site-heading">
+              <h2 id="footer-site-heading" className={styles.groupHeading}>Site Links</h2>
+              <ul>
+                {siteLinks.map(({ href, label }) => <li key={href}><Link href={href}>{label}</Link></li>)}
+                <li><a href="/contact/?type=Careers#contact-form">Join us</a></li>
+              </ul>
+            </nav>
+            <nav aria-labelledby="footer-menu-heading">
+              <h2 id="footer-menu-heading" className={styles.groupHeading}>Explore Menu</h2>
+              <ul>{menuLinks.map(({ category, label }) => (
+                <li key={category}><a href={`/menu/?category=${category}#menu-browse`}>{label}</a></li>
+              ))}</ul>
+            </nav>
+            <nav aria-labelledby="footer-useful-heading">
+              <h2 id="footer-useful-heading" className={styles.groupHeading}>Useful Links</h2>
+              <ul>
+                <li><a href="https://www.brimburgers.com/terms/" target="_blank" rel="noopener noreferrer">Terms and Conditions</a></li>
+                <li><a href="https://www.brimburgers.com/privacy/" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
+              </ul>
+            </nav>
+          </div>
+
+          <div className={styles.contactCard}>
+            <div className={styles.contactDetails}>
+              <h2 className={styles.contactHeading}>Contact Us</h2>
+              <a className={styles.email} href="mailto:info@brimburgers.com">info@brimburgers.com</a>
+              <address>1c Amberside, Wood Lane,{' '}<br />Hemel Hempstead, Hertfordshire,{' '}<br />United Kingdom, HP2 4TP</address>
+            </div>
+            <div className={styles.hours}>
+              <div className={styles.hoursTitle}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                <h2 className={styles.contactHeading}>Business hours</h2>
+              </div>
+              <p>Office: Monday–Friday <strong>9:00 AM – 5:00 PM</strong></p>
+              <Link href="/locations/" className={styles.hoursLink}>Restaurant hours by location</Link>
             </div>
           </div>
         </div>
 
-        <div className="footer-main">
-          <div className="footer-visit">
-            <p className="footer-group-label">Make yourself at home</p>
-            <h3>YOUR NEXT{' '}<br />BURGER STOP.</h3>
-            <p>Find your local BRIM for opening<br className="footer-desktop-break" /> hours, directions and a proper feed.</p>
-            <Link href="/locations/" className="footer-location-link"><PinIcon />Restaurant hours &amp; directions</Link>
-          </div>
-
-          <nav className="footer-navigation" aria-label="Footer navigation">
-            <p className="footer-group-label">Explore BRIM</p>
-            <ul>{footerLinks.map(({ href, label }) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul>
-          </nav>
-
-          <div className="footer-contact">
-            <p className="footer-group-label">Let’s talk</p>
-            <a className="footer-contact-email" href="mailto:info@brimburgers.com">info@brimburgers.com</a>
-            <p className="footer-office"><span>Head office enquiries</span>Monday–Friday, 9am–5pm</p>
-            <Link href="/contact/" className="footer-contact-link">Questions, feedback or a big idea?</Link>
-          </div>
-        </div>
-
-        <div className="footer-signoff">
-          <p className="footer-signoff-note">SMALL TALK.{' '}<br />BIG BURGERS.</p>
-          <div className="footer-signature-window">
-            <Link href="/" className="footer-signature" aria-label="BRIM home">
-              <img src="/images/brand/brim-logo-large.webp" alt="BRIM — Big Juicy Burgers" width="1200" height="523" loading="lazy" decoding="async" />
-            </Link>
-          </div>
-          <span className="footer-signoff-star"><Star /></span>
-        </div>
-
-        <div className="footer-fineprint">
+        <div className={styles.fineprint}>
           <small>© {new Date().getFullYear()} BRIM. All rights reserved.</small>
-          <nav className="footer-legal" aria-label="Legal">
-            <a href="https://www.brimburgers.com/privacy/" target="_blank" rel="noopener noreferrer">Privacy policy</a>
-            <a href="https://www.brimburgers.com/terms/" target="_blank" rel="noopener noreferrer">Terms &amp; conditions</a>
-          </nav>
-          <a className="footer-top-link" href="#main-content">Back to top</a>
+          <span className={styles.signoff}>Good food. Good company.</span>
+          <a className={styles.topLink} href="#main-content">Back to top</a>
         </div>
       </div>
-    </FooterMotion>
+    </footer>
   );
 }
