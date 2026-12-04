@@ -27,6 +27,7 @@ function TopicIcon({ index }: { index: number }) {
 export function Brimmy() {
   const [open, setOpen] = useState(false);
   const [nearFooter, setNearFooter] = useState(false);
+  const [narrow, setNarrow] = useState(false);
   const [draft, setDraft] = useState('');
   const { messages, busy, sendMessage: enqueueMessage, resetConversation, stopResponse, finishResponse } = useBrimmyChat();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -40,12 +41,47 @@ export function Brimmy() {
   const lastMessage = messages[messages.length - 1];
   const lastMessageId = lastMessage?.id;
 
+  // Phones always get the compact mascot button; the full card covers content there.
   useEffect(() => {
-    const footer = document.getElementById('site-footer');
-    if (!footer || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(([entry]) => setNearFooter(entry.isIntersecting));
-    observer.observe(footer);
-    return () => observer.disconnect();
+    if (typeof window.matchMedia !== 'function') return;
+    const media = window.matchMedia('(min-width: 761px)');
+    const sync = () => setNarrow(!media.matches);
+    sync();
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, []);
+
+  // Shrink to the mascot button near the footer and over full-bleed scenes that
+  // opt in with [data-brimmy-quiet] (e.g. the homepage burger journey), so the
+  // launcher never sits on top of their primary actions.
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target));
+      setNearFooter(visible.size > 0);
+    });
+    const watch = () => {
+      observer.disconnect();
+      visible.clear();
+      document.querySelectorAll('#site-footer, [data-brimmy-quiet]').forEach(element => observer.observe(element));
+    };
+    watch();
+    // Client-side navigation swaps page content without remounting Brimmy.
+    const main = document.getElementById('main-content');
+    let frame = 0;
+    let watched = '';
+    const rewatch = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const zones = document.querySelectorAll('[data-brimmy-quiet]');
+        const signature = `${zones.length}:${zones[0]?.className ?? ''}`;
+        if (signature !== watched) { watched = signature; watch(); }
+      });
+    };
+    const mutations = typeof MutationObserver === 'undefined' || !main ? null : new MutationObserver(rewatch);
+    mutations?.observe(main!, { childList: true, subtree: true });
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); mutations?.disconnect(); };
   }, []);
 
   useEffect(() => {
@@ -108,7 +144,7 @@ export function Brimmy() {
   }
 
   return <>
-    <button ref={launcher} type="button" className="brimmy-launcher" data-compact={nearFooter} aria-label="Ask Brimmy" aria-expanded={open} aria-haspopup="dialog" aria-controls="brimmy-chat" onClick={showChat}>
+    <button ref={launcher} type="button" className="brimmy-launcher" data-compact={nearFooter || narrow} aria-label="Ask Brimmy" aria-expanded={open} aria-haspopup="dialog" aria-controls="brimmy-chat" onClick={showChat}>
       <span className="brimmy-launcher-copy"><strong>Ask Brimmy</strong><span className="brimmy-launcher-caption"><TopicIcon index={3} />Let’s talk burgers</span></span>
       <span className="brimmy-launcher-mark" aria-hidden="true"><BrimmyMascot /><span className="brimmy-launcher-spark"><Star /></span></span>
     </button>

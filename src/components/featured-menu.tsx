@@ -18,7 +18,7 @@ function MenuIcon() {
 export function FeaturedMenu() {
   return <section id="on-the-menu" className={styles.section} aria-labelledby="menu-highlights-title">
     <div className={styles.inner}>
-      <header className={styles.header} data-reveal>
+      <header className={styles.header}>
         <div>
           <p className={styles.eyebrow}><Star/> Meet your next craving</p>
           <h2 id="menu-highlights-title" className={styles.title}>THE HEAVY<br/><span>HITTERS.</span></h2>
@@ -33,7 +33,7 @@ export function FeaturedMenu() {
         {highlights.map((highlight, index) => {
           const item = menuItems.find(product => product.id === highlight.id)!;
           return <MenuCardMotion key={item.id} className={`${styles.item} ${styles[highlight.theme]}`} index={index}>
-            <Link href={`/menu/?category=${item.categoryId}`} className={styles.card} aria-label={`Explore ${item.name}`}>
+            <Link href={`/menu/?category=${item.categoryId}`} className={styles.card} aria-label={`Explore ${item.name}`} data-tilt="">
               <p className={styles.category}><Star/>{highlight.category}</p>
               <div className={styles.photo}>
                 <span className={styles.posterWord} aria-hidden="true">{highlight.word}</span>

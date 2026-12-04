@@ -71,20 +71,23 @@ globalThis.cancelAnimationFrame = dom.window.cancelAnimationFrame.bind(dom.windo
 globalThis.fetch = () => { throw new Error('Network access is forbidden in component tests.'); };
 dom.window.fetch = globalThis.fetch;
 
+// ScrollTrigger restores scroll positions while measuring; jsdom has no scrolling.
+dom.window.scrollTo = () => {};
+// GSAP plugins read window.matchMedia when they register at module load.
+let reducedPreference = false;
+let desktopMotionScene = true;
+dom.window.matchMedia = (query) => ({ matches: query.includes('reduced-motion: no-preference') ? !reducedPreference : query.includes('reduced-motion') ? reducedPreference : query.includes('min-width') ? desktopMotionScene : true, media: query, addEventListener() {}, removeEventListener() {} });
 // Import only after the DOM is established: ReactDOM detects it at module load.
 const React = require('react');
 const { render, fireEvent, cleanup, act, within } = require('@testing-library/react');
 const { MenuExplorer, LocationExplorer, HomeLocations, LocationsShowcase, projectPoint, globeCameraDistance, EnquiryForm, AnimatedHero, ScrollFeast, TastePicker, ScrollChoreography, SmoothScroll, Brimmy } = require(output);
-let reducedPreference = false;
-let desktopMotionScene = true;
-dom.window.matchMedia = (query) => ({ matches: query.includes('reduced-motion') ? reducedPreference : query.includes('min-width') ? desktopMotionScene : true, media: query, addEventListener() {}, removeEventListener() {} });
 
 let passed = 0;
 function test(name, run) {
   cleanup();
   try {
     run();
-    assert.equal(unexpectedDomErrors.length, 0, 'Unexpected jsdom errors');
+    assert.equal(unexpectedDomErrors.length, 0, 'Unexpected jsdom errors: ' + unexpectedDomErrors.map(e => e.message).join(' | '));
     passed += 1;
     console.log(`PASS ${name}`);
   } finally {
@@ -106,60 +109,6 @@ function measuredSection(element, height = 2000) {
   let top = 88;
   element.getBoundingClientRect = () => ({top,height,left:0,right:1400,bottom:top+height,width:1400,x:0,y:top,toJSON(){}});
   return progress => { top = 88 - progress * (height - dom.window.innerHeight + 88); };
-}
-
-function measuredHero(view, heroHeight=680, trackHeight=2000) {
-  const hero=view.getByRole('region',{name:'Discover BRIM favourites'});
-  const track=view.container.querySelector('.hero-scroll-track');
-  let top=88;
-  hero.getBoundingClientRect=()=>({top:88,height:heroHeight,bottom:88+heroHeight,left:0,right:1400,width:1400,x:0,y:88,toJSON(){}});
-  track.getBoundingClientRect=()=>({top,height:trackHeight,bottom:top+trackHeight,left:0,right:1400,width:1400,x:0,y:top,toJSON(){}});
-  return {hero,scroll:progress=>{top=88-progress*(trackHeight-heroHeight);fireEvent.scroll(dom.window);}};
-}
-
-// Supply real scene dimensions before effects run, plus a deterministic animation
-// clock. jsdom's normal zero-size layout correctly skips the opening introduction.
-function heroIntroFrames(run, options = {}) {
-  const originalRaf = globalThis.requestAnimationFrame;
-  const originalCancel = globalThis.cancelAnimationFrame;
-  const originalRect = dom.window.HTMLElement.prototype.getBoundingClientRect;
-  const imagePrototype = dom.window.HTMLImageElement.prototype;
-  const originalComplete = Object.getOwnPropertyDescriptor(imagePrototype, 'complete');
-  const originalReduced = reducedPreference;
-  const frames = new Map();
-  const loadedImages = new Set();
-  const heroHeight = options.heroHeight ?? 680;
-  const trackHeight = options.trackHeight ?? 2000;
-  let progress = options.progress ?? 0;
-  let sequence = 0;
-  globalThis.requestAnimationFrame = callback => { frames.set(++sequence, callback); return sequence; };
-  globalThis.cancelAnimationFrame = id => frames.delete(id);
-  Object.defineProperty(imagePrototype, 'complete', {
-    configurable: true, get() { return options.loaded !== false || loadedImages.has(this); },
-  });
-  dom.window.HTMLElement.prototype.getBoundingClientRect = function () {
-    const isTrack = this.classList.contains('hero-scroll-track');
-    if (!isTrack && !this.classList.contains('motion-hero')) return originalRect.call(this);
-    const top = isTrack ? 88 - progress * (trackHeight - heroHeight) : 88;
-    const height = isTrack ? trackHeight : heroHeight;
-    return { top, height, bottom: top + height, left: 0, right: 1400, width: 1400, x: 0, y: top, toJSON() {} };
-  };
-  try {
-    run({
-      step(time) { act(() => { const callbacks = [...frames.values()]; frames.clear(); callbacks.forEach(callback => callback(time)); }); },
-      scroll(value) { progress = value; fireEvent.scroll(dom.window); },
-      load(image, failed = false) { loadedImages.add(image); (failed ? fireEvent.error : fireEvent.load)(image); },
-      pending: () => frames.size,
-    });
-  } finally {
-    cleanup();
-    globalThis.requestAnimationFrame = originalRaf;
-    globalThis.cancelAnimationFrame = originalCancel;
-    dom.window.HTMLElement.prototype.getBoundingClientRect = originalRect;
-    if (originalComplete) Object.defineProperty(imagePrototype, 'complete', originalComplete);
-    else delete imagePrototype.complete;
-    reducedPreference = originalReduced;
-  }
 }
 
 try {
@@ -316,8 +265,6 @@ try {
     fireEvent.click(view.getByRole('button',{name:'Crispy chicken'}));
     assert.equal(view.getByRole('button',{name:'Crispy chicken'}).getAttribute('aria-pressed'),'true');
     assert.match(view.getByRole('link',{name:'Find your crunch'}).href,/category=chicken-burgers/);
-    assert.equal(view.container.querySelector('.motion-experience').dataset.playing,'false');
-    assert.equal(view.container.querySelector('.motion-experience').dataset.moving,'true');
     fireEvent.click(view.getByRole('button',{name:'Shakes'}));
     assert.match(view.getByRole('link',{name:'Shake things up'}).href,/category=shakes-desserts/);
   });
@@ -340,7 +287,8 @@ try {
 
   test('Horizontal swipe changes flavour while vertical gestures leave it selected', () => {
     const view=renderComponent(AnimatedHero);
-    const stage=view.getByRole('img',{name:/The BRIM Burger/});
+    assert.ok(view.getByRole('img',{name:/The BRIM Burger/}));
+    const stage=view.getByRole('region',{name:'Discover BRIM favourites'});
     fireEvent.touchStart(stage,{touches:[{clientX:200,clientY:100}]});
     fireEvent.touchEnd(stage,{changedTouches:[{clientX:190,clientY:220}]});
     assert.equal(view.getByRole('button',{name:'Beef burgers'}).getAttribute('aria-pressed'),'true');
@@ -362,66 +310,72 @@ try {
     assert.equal(view.getByRole('button',{name:'Beef burgers'}).getAttribute('aria-pressed'),'true');
   });
 
-  test('Ingredient labels follow the selected flavour and fade before the close-up', () => immediateFrames(() => {
+  test('Ingredient labels and the stage description follow the selected flavour', () => {
     const view=renderComponent(AnimatedHero);
-    const {hero,scroll}=measuredHero(view);
-    scroll(0);
-    assert.equal(Number(hero.style.getPropertyValue('--ingredient-labels')),1);
-    scroll(.2);
-    const pose=hero.style.cssText;
-    const labelOpacity=Number(hero.style.getPropertyValue('--ingredient-labels'));
-    assert.ok(labelOpacity>0&&labelOpacity<1);
     for(const [name,ingredients] of [
-      ['Beef burgers',['Seeded brioche','Double cheese','Smashed beef']],
       ['Crispy chicken',['Seeded brioche','Monterey Jack','Crispy chicken']],
       ['Shakes',['Whipped cream','Cookie pieces','Vanilla shake']],
+      ['Beef burgers',['Seeded brioche','Double cheese','Smashed beef']],
     ]){
       fireEvent.click(view.getByRole('button',{name}));
-      assert.deepEqual([...view.container.querySelectorAll('.hero-ingredient-label>span')].map(el=>el.textContent),ingredients);
-      assert.equal(hero.style.cssText,pose,'Selecting a flavour must preserve the current scroll pose');
+      assert.deepEqual([...view.container.querySelectorAll('.journey-label>span')].map(el=>el.textContent),ingredients);
       assert.ok(view.getByRole('img',{name:new RegExp(ingredients.join(', '))}));
     }
-    scroll(.5);
-    assert.equal(Number(hero.style.getPropertyValue('--ingredient-labels')),0);
-    assert.equal(Number(hero.style.getPropertyValue('--hero-focus')),0);
-    scroll(1);
-    assert.equal(Number(hero.style.getPropertyValue('--hero-focus')),1);
-    scroll(.2);
-    assert.equal(hero.style.cssText,pose);
-  }));
+  });
 
-  test('Rapid flavour choices leave one current product without outgoing playback', () => {
+  test('Rapid flavour choices leave exactly one current product', () => {
     const view=renderComponent(AnimatedHero);
     fireEvent.click(view.getByRole('button',{name:'Crispy chicken'}));
     fireEvent.click(view.getByRole('button',{name:'Shakes'}));
     assert.equal(view.getByRole('button',{name:'Shakes'}).getAttribute('aria-pressed'),'true');
-    assert.equal(view.container.querySelectorAll('.hero-current-scene').length,1);
-    assert.equal(view.container.querySelectorAll('.hero-outgoing').length,0);
-    assert.equal(view.container.querySelectorAll('.burger-assembly,.chicken-assembly').length,0);
-    assert.ok(view.container.querySelector('.shake-assembly'));
+    assert.equal(view.container.querySelectorAll('.journey-stage').length,1);
+    assert.equal(view.container.querySelectorAll('.food-svg--beef,.food-svg--chicken').length,0);
+    assert.equal(view.container.querySelectorAll('.food-svg--shakes').length,1);
   });
 
-  test('Reduced motion keeps an assembled product and usable flavour and menu controls', () => immediateFrames(() => {
+  test('The landing composition names the real menu product and its menu destination', () => {
+    const view=renderComponent(AnimatedHero);
+    for(const [name,product,description,cta,category] of [
+      ['Beef burgers','The BRIM Burger',/Double American cheese/,'See the beef burgers','beef-burgers'],
+      ['Crispy chicken','The Chicken Run',/Breaded chicken fillet/,'See the chicken burgers','chicken-burgers'],
+      ['Shakes','Oreo Vanilla Shake',/Vanilla shake finished with Oreo/,'See shakes & desserts','shakes-desserts'],
+    ]){
+      fireEvent.click(view.getByRole('button',{name}));
+      const landing=view.getByRole('group',{name:product});
+      assert.ok(within(landing).getByRole('heading',{name:product}));
+      assert.match(landing.textContent,description);
+      assert.match(within(landing).getByRole('link',{name:cta}).href,new RegExp('category='+category));
+      assert.match(within(landing).getByRole('link',{name:'Find a BRIM'}).href,/\/locations\/?$/);
+    }
+  });
+
+  test('Reduced motion uses the static composition with every control and destination intact', () => {
     reducedPreference=true;
     try {
       const view=renderComponent(AnimatedHero);
-      const {hero,scroll}=measuredHero(view);
-      scroll(.6);
-      assert.equal(view.container.querySelector('.motion-experience').dataset.moving,'false');
-      assert.equal(Number(hero.style.getPropertyValue('--layer-open')),0);
-      assert.equal(Number(hero.style.getPropertyValue('--cheese-melt')),0);
-      assert.equal(parseFloat(hero.style.getPropertyValue('--hero-art-y')),0);
-      assert.equal(Number(hero.style.getPropertyValue('--hero-art-scale')),1);
+      const journey=view.container.querySelector('.journey');
+      assert.equal(journey.dataset.journey,'static');
+      assert.equal(view.container.querySelector('.pin-spacer'),null,'No pinned track without motion');
+      const hero=view.getByRole('region',{name:'Discover BRIM favourites'});
       fireEvent.keyDown(hero,{key:'ArrowLeft'});
       assert.equal(view.getByRole('button',{name:'Shakes'}).getAttribute('aria-pressed'),'true');
-      const pose=hero.style.cssText;
-      scroll(.9);
-      assert.equal(hero.style.cssText,pose);
-      assert.equal(Number(hero.style.getPropertyValue('--ingredient-labels')),0);
-      assert.equal(Number(hero.style.getPropertyValue('--hero-focus')),0);
       assert.match(view.getByRole('link',{name:'Shake things up'}).href,/category=shakes-desserts/);
+      assert.match(view.getByRole('link',{name:'See shakes & desserts'}).href,/category=shakes-desserts/);
+      assert.equal(view.getByRole('link',{name:'Skip to menu'}).getAttribute('href'),'#on-the-menu');
+      assert.ok(journey.hasAttribute('data-brimmy-quiet'));
+      cleanup();
+      assert.equal(journey.dataset.journey,undefined,'Unmount reverts the mode flag');
     } finally {reducedPreference=false;}
-  }));
+  });
+
+  test('Burgers carry seven accumulating bites and the shake carries a level, straw and cup', () => {
+    const view=renderComponent(AnimatedHero);
+    assert.equal(view.container.querySelectorAll('mask .food-bite').length,7);
+    assert.ok(view.container.querySelector('.food-body[mask]'));
+    fireEvent.click(view.getByRole('button',{name:'Shakes'}));
+    for(const part of ['.shake-level','.shake-surface','.shake-straw','.shake-glass','.shake-cream-group']) assert.ok(view.container.querySelector(part),'Missing '+part);
+    assert.match(view.container.querySelector('.journey-instruction').textContent,/Sip/);
+  });
 
   test('Editorial taste selector changes the photo and menu destination', () => {
     const view=renderComponent(TastePicker);
@@ -532,222 +486,6 @@ try {
     assert.equal(section.dataset.biteReady,'true');
     fireEvent.error(bitten);
     assert.equal(section.dataset.biteReady,'false','A failed replacement must restore the whole photo');
-  }));
-
-  test('The opened burger closes as you scroll and reverses to the same pose', () => immediateFrames(() => {
-    const view=renderComponent(AnimatedHero);
-    const {hero,scroll}=measuredHero(view);
-    scroll(0);
-    const start=hero.style.cssText;
-    assert.equal(Number(hero.style.getPropertyValue('--layer-open')),1);
-    assert.equal(Number(hero.style.getPropertyValue('--cheese-melt')),0);
-    scroll(.3);
-    const early=hero.style.cssText;
-    const earlyOpen=Number(hero.style.getPropertyValue('--layer-open'));
-    const earlyMelt=Number(hero.style.getPropertyValue('--cheese-melt'));
-    assert.ok(earlyOpen>0&&earlyOpen<1);
-    assert.ok(earlyMelt>0&&earlyMelt<1);
-    scroll(.6);
-    assert.ok(Number(hero.style.getPropertyValue('--layer-open'))<earlyOpen);
-    assert.ok(Number(hero.style.getPropertyValue('--cheese-melt'))>earlyMelt);
-    assert.ok(Number(hero.style.getPropertyValue('--hero-art-scale'))<1);
-    scroll(.9);
-    assert.equal(Number(hero.style.getPropertyValue('--layer-open')),0);
-    assert.equal(Number(hero.style.getPropertyValue('--cheese-melt')),1);
-    assert.ok(Number(hero.style.getPropertyValue('--hero-art-scale'))>1);
-    assert.ok(Number(hero.style.getPropertyValue('--hero-art-scale'))<1.08);
-    scroll(1);
-    assert.equal(Number(hero.style.getPropertyValue('--layer-open')),0);
-    assert.equal(Number(hero.style.getPropertyValue('--hero-art-scale')),1.08);
-    assert.ok(parseFloat(hero.style.getPropertyValue('--layer-shadow-blur'))<parseFloat(start.match(/--layer-shadow-blur:\s*([^;]+)/)[1]));
-    scroll(.3);
-    assert.equal(hero.style.cssText,early,'Returning to the same position must restore the same pose');
-    scroll(0);
-    assert.equal(hero.style.cssText,start);
-    assert.equal(view.getByRole('button',{name:'Beef burgers'}).getAttribute('aria-pressed'),'true');
-  }));
-
-  test('Hero arrives assembled, opens once, then closes and reverses with scrolling', () => heroIntroFrames(({ step, scroll, pending }) => {
-    const view = renderComponent(AnimatedHero);
-    const hero = view.getByRole('region', { name: 'Discover BRIM favourites' });
-    const openness = () => Number(hero.style.getPropertyValue('--layer-open'));
-    assert.equal(openness(), 0, 'The first painted pose is an assembled burger');
-    assert.equal(Number(hero.style.getPropertyValue('--ingredient-labels')), 0);
-    step(0);
-    step(200);
-    assert.equal(openness(), 0, 'Allow a brief view of the assembled burger');
-    step(930);
-    assert.ok(openness() > .4 && openness() < .6, 'The entrance separates layers progressively');
-    assert.ok(Number(hero.style.getPropertyValue('--ingredient-labels')) > 0);
-    step(1640);
-    assert.equal(openness(), 1);
-    assert.equal(pending(), 0, 'The intro stops scheduling when fully open');
-    const openPose = hero.style.cssText;
-    step(30000);
-    assert.equal(hero.style.cssText, openPose, 'No autoplay loop after opening');
-    scroll(.35); step(30016);
-    const closingPose = hero.style.cssText;
-    assert.ok(openness() > 0 && openness() < 1);
-    scroll(.9); step(30032);
-    assert.equal(openness(), 0);
-    scroll(.35); step(30048);
-    assert.equal(hero.style.cssText, closingPose);
-    scroll(0); step(30064);
-    assert.equal(hero.style.cssText, openPose);
-  }));
-
-  test('Hero waits for its burger images before starting the opening animation', () => heroIntroFrames(({ step, load, pending }) => {
-    const view = renderComponent(AnimatedHero);
-    const hero = view.getByRole('region', { name: 'Discover BRIM favourites' });
-    const images = [...view.container.querySelectorAll('.burger-layer')];
-    assert.equal(images.length, 4);
-    assert.equal(pending(), 0);
-    step(5000);
-    for (const image of images.slice(0, -1)) load(image);
-    assert.equal(pending(), 0, 'Do not animate an incomplete stack');
-    assert.equal(Number(hero.style.getPropertyValue('--layer-open')), 0);
-    load(images[3]);
-    assert.equal(pending(), 1);
-    step(6000); step(6200);
-    assert.equal(Number(hero.style.getPropertyValue('--layer-open')), 0);
-    step(6900);
-    assert.ok(Number(hero.style.getPropertyValue('--layer-open')) > 0);
-    step(7640);
-    assert.equal(Number(hero.style.getPropertyValue('--layer-open')), 1);
-    assert.equal(pending(), 0);
-  }, { loaded: false }));
-
-  test('Scrolling during the intro takes over from the current pose without reopening or jumping', () => heroIntroFrames(({ step, scroll, pending }) => {
-    const view = renderComponent(AnimatedHero);
-    const hero = view.getByRole('region', { name: 'Discover BRIM favourites' });
-    const openness = () => Number(hero.style.getPropertyValue('--layer-open'));
-    step(0); step(700);
-    const partial = openness();
-    assert.ok(partial > 0 && partial < 1);
-    scroll(.2); step(716);
-    assert.equal(openness(), partial, 'The scroll handoff keeps the last visible layer spacing');
-    assert.equal(pending(), 0, 'Cancel the clock as soon as scrolling takes over');
-    const handoffPose = hero.style.cssText;
-    step(5000);
-    assert.equal(hero.style.cssText, handoffPose);
-    scroll(.5); step(5016);
-    assert.ok(openness() < partial);
-    scroll(.9); step(5032);
-    assert.equal(openness(), 0);
-    scroll(.2); step(5048);
-    assert.equal(openness(), partial);
-    scroll(0); step(5064);
-    assert.equal(openness(), 1, 'Returning to the top reveals the open stack');
-  }));
-
-  test('Restored scroll positions skip the entrance and use their existing scroll pose', () => heroIntroFrames(({ step, pending }) => {
-    const view = renderComponent(AnimatedHero);
-    const hero = view.getByRole('region', { name: 'Discover BRIM favourites' });
-    const opening = Number(hero.style.getPropertyValue('--layer-open'));
-    assert.ok(opening > 0 && opening < 1);
-    assert.equal(Number(hero.style.getPropertyValue('--hero-progress')), .5);
-    assert.equal(pending(), 0);
-    const pose = hero.style.cssText;
-    step(10000);
-    assert.equal(hero.style.cssText, pose);
-  }, { progress: .5 }));
-
-  test('Reduced motion cancels the intro and short viewports remain assembled', () => {
-    heroIntroFrames(({ step, scroll, pending }) => {
-      const view = renderComponent(AnimatedHero);
-      const hero = view.getByRole('region', { name: 'Discover BRIM favourites' });
-      step(0); step(700);
-      reducedPreference = true;
-      scroll(.2); step(716);
-      assert.equal(Number(hero.style.getPropertyValue('--layer-open')), 0);
-      assert.equal(pending(), 0);
-      const pose = hero.style.cssText;
-      step(30000);
-      assert.equal(hero.style.cssText, pose);
-    });
-    heroIntroFrames(({ pending }) => {
-      const view = renderComponent(AnimatedHero);
-      const hero = view.getByRole('region', { name: 'Discover BRIM favourites' });
-      assert.equal(Number(hero.style.getPropertyValue('--layer-open')), 0);
-      assert.equal(pending(), 0);
-    }, { heroHeight: 650, trackHeight: 650 });
-  });
-
-  test('Manual flavour selection and unmount cancel pending intro work', () => {
-    heroIntroFrames(({ step, pending }) => {
-      const view = renderComponent(AnimatedHero);
-      const hero = view.getByRole('region', { name: 'Discover BRIM favourites' });
-      step(0); step(700);
-      fireEvent.click(view.getByRole('button', { name: 'Crispy chicken' }));
-      assert.equal(pending(), 0);
-      assert.equal(Number(hero.style.getPropertyValue('--layer-open')), 1);
-      const pose = hero.style.cssText;
-      step(10000);
-      assert.equal(hero.style.cssText, pose);
-      assert.ok(view.container.querySelector('.chicken-assembly'));
-    });
-    heroIntroFrames(({ load, step, pending }) => {
-      const view = renderComponent(AnimatedHero);
-      const images = [...view.container.querySelectorAll('.burger-layer')];
-      view.unmount();
-      images.forEach(image => load(image));
-      step(10000);
-      assert.equal(pending(), 0, 'Detached image callbacks cannot restart an intro');
-    }, { loaded: false });
-    heroIntroFrames(({ step, pending }) => {
-      const view = renderComponent(AnimatedHero);
-      step(0); step(700);
-      assert.equal(pending(), 1);
-      view.unmount();
-      assert.equal(pending(), 0, 'Unmount cancels the animation frame');
-    });
-  });
-
-  test('Strict Mode effect replay still opens the burger exactly once', () => heroIntroFrames(({ step, pending }) => {
-    const view = render(React.createElement(React.StrictMode, null, React.createElement(AnimatedHero)));
-    const hero = view.getByRole('region', { name: 'Discover BRIM favourites' });
-    assert.equal(pending(), 1);
-    assert.equal(Number(hero.style.getPropertyValue('--layer-open')), 0);
-    step(0); step(1640);
-    assert.equal(Number(hero.style.getPropertyValue('--layer-open')), 1);
-    assert.equal(pending(), 0);
-  }));
-
-  test('Scroll pose stays still over time and ignores incidental pointer movement', () => immediateFrames(() => {
-    const {mock}=require('node:test');
-    mock.timers.enable({apis:['setTimeout']});
-    try {
-      const view=renderComponent(AnimatedHero);
-      const {hero,scroll}=measuredHero(view);
-      scroll(.55);
-      const pose=hero.style.cssText;
-      act(()=>mock.timers.tick(30000));
-      const event=new dom.window.Event('pointermove',{bubbles:true});
-      Object.defineProperties(event,{pointerType:{value:'mouse'},clientX:{value:1000},clientY:{value:0}});
-      fireEvent(hero,event);
-      assert.equal(hero.style.cssText,pose);
-      assert.equal(view.getByRole('button',{name:'Beef burgers'}).getAttribute('aria-pressed'),'true');
-    } finally {cleanup();mock.timers.reset();}
-  }));
-
-  test('Hero progress clamps at both ends and uses the measured sticky height', () => immediateFrames(() => {
-    const view=renderComponent(AnimatedHero);
-    const {hero,scroll}=measuredHero(view,530,2000);
-    scroll(-.5);
-    assert.equal(Number(hero.style.getPropertyValue('--hero-progress')),0);
-    assert.equal(Number(hero.style.getPropertyValue('--layer-open')),1);
-    scroll(.5);
-    assert.ok(Math.abs(Number(hero.style.getPropertyValue('--hero-progress'))-.5)<.0001);
-    scroll(1.5);
-    assert.equal(Number(hero.style.getPropertyValue('--hero-progress')),1);
-    assert.equal(Number(hero.style.getPropertyValue('--layer-open')),0);
-    assert.equal(Number(hero.style.getPropertyValue('--cheese-melt')),1);
-    reducedPreference=true;
-    try {
-      fireEvent.scroll(dom.window);
-      assert.equal(Number(hero.style.getPropertyValue('--cheese-melt')),0);
-      assert.equal(Number(hero.style.getPropertyValue('--hero-art-scale')),1);
-    } finally {reducedPreference=false;}
   }));
 
   test('Desktop side showcase follows scroll and keeps focused menu choices stable', () => immediateFrames(() => {
@@ -865,14 +603,15 @@ try {
     } finally {cleanup();globalThis.IntersectionObserver=original;}
   }));
 
-  test('All three hero flavours retain complete food assets and three ingredient callouts', () => {
+  test('All three products render every food layer and three ingredient callouts', () => {
     const view=renderComponent(AnimatedHero);
-    for(const [name,selector,count] of [['Beef burgers','.burger-layer',4],['Crispy chicken','.chicken-layer',4],['Shakes','.shake-layer',3]]){
+    for(const [name,count] of [['Beef burgers',2],['Crispy chicken',2],['Shakes',4]]){
       fireEvent.click(view.getByRole('button',{name}));
-      assert.equal(view.container.querySelectorAll(selector).length,count);
-      assert.equal(view.container.querySelectorAll('.hero-ingredient-label').length,3);
-      for(const img of view.container.querySelectorAll('.motion-stage img')){
-        assert.ok(fs.existsSync(path.join(root,'public',img.getAttribute('src'))),'Missing assembly asset '+img.getAttribute('src'));
+      const images=view.container.querySelectorAll('.journey-stage image');
+      assert.equal(images.length,count);
+      assert.equal(view.container.querySelectorAll('.journey-label').length,3);
+      for(const img of images){
+        assert.ok(fs.existsSync(path.join(root,'public',img.getAttribute('href'))),'Missing food asset '+img.getAttribute('href'));
       }
     }
   });
@@ -1384,4 +1123,6 @@ try {
 } finally {
   cleanup();
   dom.window.close();
+  // GSAP's ticker keeps a timer alive in jsdom; the run is complete here.
+  setImmediate(() => process.exit(process.exitCode ?? 0));
 }

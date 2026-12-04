@@ -1,5 +1,5 @@
 ﻿import Link from 'next/link';
-import { PinIcon } from './icons';
+import { PinIcon, Star } from './icons';
 import styles from './footer.module.css';
 
 const siteLinks = [
@@ -18,6 +18,11 @@ const menuLinks = [
 export function Footer() {
   return (
     <footer id="site-footer" className={`site-footer ${styles.footer}`}>
+      <div className={styles.ticker} aria-hidden="true">
+        <div className={styles.tickerTrack}>
+          {Array.from({ length: 14 }, (_, index) => <span key={index}>BIG. JUICY. BRIM. <Star /></span>)}
+        </div>
+      </div>
       <div className={styles.inner}>
         <div className={styles.content}>
           <div className={styles.brandPanel}>
@@ -73,6 +78,8 @@ export function Footer() {
             </div>
           </div>
         </div>
+
+        <p className={styles.wordmark} aria-hidden="true">BRIM.</p>
 
         <div className={styles.fineprint}>
           <small>© {new Date().getFullYear()} BRIM. All rights reserved.</small>

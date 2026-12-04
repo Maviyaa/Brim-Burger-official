@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import Lenis from 'lenis';
+import { ScrollTrigger } from '@/lib/gsap';
 import 'lenis/dist/lenis.css';
 import './smooth-scroll.css';
 
@@ -21,6 +22,8 @@ export function SmoothScroll() {
         prevent:node=>Boolean(node.closest('dialog, textarea, select, [data-lenis-prevent]')),
         virtualScroll:({event})=>!event.ctrlKey&&!event.shiftKey&&!document.querySelector('dialog[open]'),
       });
+      // Keep pinned GSAP scenes in lockstep with the smoothed scroll position.
+      scroller.on('scroll',ScrollTrigger.update);
     }
     sync();
     reduced.addEventListener('change',sync);

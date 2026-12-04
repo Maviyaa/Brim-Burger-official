@@ -2,224 +2,442 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap';
+import { menuItems } from '@/data/menu';
 import { PinIcon } from './icons';
-import { BurgerAssembly } from './burger-assembly';
-import { ChickenAssembly, ShakeAssembly, warmFlavour } from './flavour-assembly';
-import { useScrollScene, clampProgress, headerHeight } from './use-scroll-scene';
-import './poster-hero.css';
-import './assembly-hero.css';
-import './flavour-assembly.css';
-import './wide-hero-type.css';
-import './hero-finish.css';
-import './scroll-hero.css';
+import { BITES, biteStart, ConsumableFood, foodViewBox, SHAKE_LEVEL, shakeSurface, warmFlavour, type FoodKind } from './consumable-food';
+import { FoodImage } from './food-image';
+import './burger-journey.css';
+
+/*
+  SCROLL TO FINISH IT — across the whole home page
+  The hero product is the one that travels, and it is always on screen. The page
+  is a burger stack (burger-layer.tsx); the product flips from stop to stop:
+  into each "bite break" band (.bite-break-slot), where it rides with the band,
+  and into each section's side lane ([data-lane]), where it holds while the
+  section scrolls by.
+  The whole page (top → bottom) is one scrubbed timeline, 10 units long:
+    burgers – whole in the hero · bites per band (BITES_PER_STOP) · last crumb fades
+    shakes  – cream, then sips lower the level (SIPS_PER_STOP) · the empty cup leaves
+  Journey shape: LAND_AT, FLIGHT, EAT_FOR, TILT, LANE. Bite shapes: consumable-food.tsx.
+*/
 
 const scenes = [
-  { id: 'beef', label: 'Beef burgers', words: ['BIG.', 'JUICY.', 'BRIM.'], description: 'Double cheese. Signature sauce. A proper handful.', cta: 'Meet the burgers', category: 'beef-burgers', product: 'The BRIM Burger', main: 'burger', ghost: 'BRIM.', theme: 'dark', ingredients: ['Seeded brioche', 'Double cheese', 'Smashed beef'] },
-  { id: 'chicken', label: 'Crispy chicken', words: ['HOT.', 'CRISPY.', 'CHICKEN.'], description: 'Golden chicken. Monterey Jack. Big bite energy.', cta: 'Find your crunch', category: 'chicken-burgers', product: 'The Chicken Run', main: 'chicken', ghost: 'CRUNCH', theme: 'dark', ingredients: ['Seeded brioche', 'Monterey Jack', 'Crispy chicken'] },
-  { id: 'shakes', label: 'Shakes', words: ['SIP.', 'SMILE.', 'REPEAT.'], description: 'Cookies, cream and the sweetest way to finish.', cta: 'Shake things up', category: 'shakes-desserts', product: 'Oreo Vanilla Shake', main: 'shake', ghost: 'SHAKE', theme: 'paper', ingredients: ['Whipped cream', 'Cookie pieces', 'Vanilla shake'] },
+  {
+    id: 'beef', label: 'Beef burgers', short: 'Burgers', thumb: 'burger', theme: 'dark', ghost: 'BRIM.',
+    words: ['BIG.', 'JUICY.', 'BRIM.'], description: 'Double cheese. Signature sauce. A proper handful.',
+    cta: 'Meet the burgers', category: 'beef-burgers', menuId: 'brim-burger', product: 'The BRIM Burger',
+    kicker: 'The original', landing: ['THE BRIM', 'BURGER.'], landingCta: 'See the beef burgers',
+    instruction: ['Scroll.', 'Bite.', 'Repeat.'], finish: ['ALL', 'GONE.'],
+    pops: ['CHOMP!', 'NOM!', 'MUNCH!', 'CHOMP!', 'NOM NOM!', 'GULP!', 'GONE!'],
+    ingredients: ['Seeded brioche', 'Double cheese', 'Smashed beef'],
+  },
+  {
+    id: 'chicken', label: 'Crispy chicken', short: 'Chicken', thumb: 'chicken', theme: 'dark', ghost: 'CRUNCH',
+    words: ['HOT.', 'CRISPY.', 'CHICKEN.'], description: 'Golden chicken. Monterey Jack. Big bite energy.',
+    cta: 'Find your crunch', category: 'chicken-burgers', menuId: 'the-chicken-run', product: 'The Chicken Run',
+    kicker: 'Crispy & golden', landing: ['THE CHICKEN', 'RUN.'], landingCta: 'See the chicken burgers',
+    instruction: ['Scroll.', 'Bite.', 'Repeat.'], finish: ['ALL', 'GONE.'],
+    pops: ['CRUNCH!', 'NOM!', 'CRUNCH!', 'MUNCH!', 'NOM NOM!', 'CRUNCH!', 'GONE!'],
+    ingredients: ['Seeded brioche', 'Monterey Jack', 'Crispy chicken'],
+  },
+  {
+    id: 'shakes', label: 'Shakes', short: 'Shakes', thumb: 'shake', theme: 'dark', ghost: 'SHAKE',
+    words: ['SIP.', 'SMILE.', 'REPEAT.'], description: 'Cookies, cream and the sweetest way to finish.',
+    cta: 'Shake things up', category: 'shakes-desserts', menuId: 'oreo-vanilla-shake', product: 'Oreo Vanilla Shake',
+    kicker: 'Sweet finish', landing: ['OREO VANILLA', 'SHAKE.'], landingCta: 'See shakes & desserts',
+    instruction: ['Scroll.', 'Sip.', 'Repeat.'], finish: ['EVERY LAST', 'DROP.'],
+    pops: ['SLURP!', 'SIP!', 'GLUG!', 'SLURRP!', 'GLUG!', 'AAAH!', 'EMPTY!'],
+    ingredients: ['Whipped cream', 'Cookie pieces', 'Vanilla shake'],
+  },
 ] as const;
 
-function Product({index}:{index:number}) {
-  return index===0?<BurgerAssembly/>:index===1?<ChickenAssembly/>:<ShakeAssembly/>;
-}
-
-function smoothstep(start: number, end: number, value: number) {
-  const t = clampProgress((value - start) / (end - start));
-  return t * t * (3 - 2 * t);
-}
-
-type HeroIntro = {
-  phase: 'waiting' | 'opening' | 'done';
-  value: number;
-  frame: number;
-  measured: boolean;
-  progress: number;
-  opening: number;
-  handoff?: { progress: number; opening: number };
+/** Bites at each stop after the hero, in page order: band, lane, band, lane, band,
+    lane, band, lane, band. Seven in all; the last band takes the final bite. */
+const BITES_PER_STOP = [1, 1, 1, 1, 1, 0, 1, 0, 1] as const;
+/** Shake stages at the same stops: cream, four sips, the last sip, then the empty cup leaves. */
+const SIPS_PER_STOP = [1, 1, 1, 1, 1, 0, 1, 0, 1] as const;
+/** Where the burger rides beside a content section: viewport position (x, y as 0–1) and
+    width as a fraction of the viewport. Desktop sections pad that side to make room. */
+const LANE = {
+  wide: { left: { x: .155, y: .5, w: .2 }, right: { x: .845, y: .5, w: .2 } },
+  compact: { left: { x: .17, y: .76, w: .28 }, right: { x: .83, y: .72, w: .28 } },
 };
+/** Fallback timings (units of the whole page, 0 = top, 10 = bottom) if the bands are missing. */
+const BITE_AT = [1.1, 2.4, 3.7, 5.0, 6.3, 7.5, 8.6];
+const BITE_LENGTH = .35;
+/** Journey shape, in viewport heights of scroll: the product lands when its band's
+    spot reaches LAND_AT down the screen, the flight there takes FLIGHT, and it eats
+    for EAT_FOR after landing while riding along with the band. */
+const LAND_AT = .52;
+const FLIGHT = .4;
+const EAT_FOR = .5;
+/** Tilt at each landing, alternating for a bit of swagger. */
+const TILT = [-4, 7, -6, 5, -5, 3];
+/** Shake: cream sinks first, then each sip lowers the level to `to` (0 full → 1 empty). */
+const CREAM = { at: 1.0, dur: 1.3 };
+const SIPS = [{ at: 2.5, to: .3 }, { at: 3.8, to: .52 }, { at: 5.1, to: .74 }, { at: 6.4, to: .93 }, { at: 7.5, to: 1 }];
+const SIP_LENGTH = .8;
+const CUP_GONE = { at: 8.4, dur: .8 };
+const T = { end: 10 };
+/** Motion runs only where it can be enjoyed comfortably; everything else gets the static composition. */
+const MOTION_QUERY = '(prefers-reduced-motion: no-preference) and (min-height: 500px)';
+
+function headerHeight() {
+  return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 88;
+}
 
 export function AnimatedHero() {
   const [active, setActive] = useState(0);
-  const [reduced, setReduced] = useState(false);
-  const track = useRef<HTMLDivElement>(null);
-  const hero = useRef<HTMLElement>(null);
-  const touchStart = useRef<{x:number;y:number}|null>(null);
-  const intro = useRef<HeroIntro>({ phase: 'waiting', value: 0, frame: 0, measured: false, progress: 0, opening: 0 });
+  const root = useRef<HTMLDivElement>(null);
+  const pin = useRef<HTMLElement>(null);
+  const firstBuild = useRef(true);
+  const introPlayed = useRef(false);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const scene = scenes[active];
+  const kind = scene.id as FoodKind;
+  const item = menuItems.find(product => product.id === scene.menuId);
+  
+  const choose = useCallback((index: number) => setActive((index + scenes.length) % scenes.length), []);
 
-  // The one-time introduction opens the assembled burger. After that, the
-  // scroll track is the only timeline: stopping/reversing also stops/reverses the food.
-  const updateScroll = useCallback((element: HTMLDivElement) => {
-    const artwork = hero.current;
-    if (!artwork) return;
-    const rect = element.getBoundingClientRect();
-    const disabled = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const viewport = artwork.getBoundingClientRect().height || window.innerHeight - headerHeight();
-    const distance = rect.height - viewport;
-    const progress = disabled || distance <= 1 ? 0 : clampProgress((headerHeight() - rect.top) / distance);
-    const scrollable = !disabled && distance > 1;
-    const motion = intro.current;
-    if (!scrollable || (!motion.measured && progress > .001)) {
-      // Restored scroll positions and static layouts must not replay the introduction.
-      motion.phase = 'done';
-      motion.value = 1;
-      motion.handoff = undefined;
-      cancelAnimationFrame(motion.frame);
-      motion.frame = 0;
-    } else if (motion.phase !== 'done' && motion.measured && Math.abs(progress - motion.progress) > .0001) {
-      // Give scrolling control immediately, starting from the last painted pose.
-      motion.handoff = { progress, opening: motion.opening };
-      motion.phase = 'done';
-      cancelAnimationFrame(motion.frame);
-      motion.frame = 0;
-    }
-    const scrollOpening = 1 - smoothstep(.04, .82, progress);
-    let opening = scrollable ? scrollOpening * motion.value : 0;
-    if (scrollable && motion.handoff) {
-      const anchor = motion.handoff;
-      const anchorOpening = 1 - smoothstep(.04, .82, anchor.progress);
-      opening = progress >= anchor.progress
-        ? anchorOpening > 0 ? anchor.opening * scrollOpening / anchorOpening : 0
-        : anchor.opening + (1 - anchor.opening) * (1 - smoothstep(0, anchor.progress, progress));
-    }
-    motion.measured = true;
-    motion.progress = progress;
-    motion.opening = opening;
-    const melt = scrollable ? smoothstep(.24, .86, progress) : 0;
-    const focus = scrollable ? smoothstep(.82, 1, progress) : 0;
-    const labels = scrollable ? smoothstep(.15, .7, opening) * (1 - smoothstep(.08, .4, progress)) : 0;
-    artwork.style.setProperty('--hero-progress', `${progress}`);
-    artwork.style.setProperty('--layer-open', `${opening}`);
-    artwork.style.setProperty('--cheese-melt', `${melt}`);
-    artwork.style.setProperty('--hero-focus', `${focus}`);
-    artwork.style.setProperty('--ingredient-labels', `${labels}`);
-    artwork.style.setProperty('--layer-shadow-y', `${3 + opening * 14}px`);
-    artwork.style.setProperty('--layer-shadow-blur', `${3 + opening * 15}px`);
-    artwork.style.setProperty('--layer-shadow-alpha', `${.32 - opening * .18}`);
-    artwork.style.setProperty('--hero-art-y', `${disabled ? 0 : -18 * opening}px`);
-    artwork.style.setProperty('--hero-art-scale', `${1 - .13 * opening + .08 * focus}`);
-    artwork.style.setProperty('--hero-art-rotate', `${disabled ? -5 : -5 + 8 * progress}deg`);
-    artwork.style.setProperty('--hero-type-y', `${disabled ? 0 : progress * 55}px`);
-  }, []);
-  useScrollScene(track, updateScroll);
+  useGSAP(() => {
+    const element = root.current;
+    const hero = pin.current;
+    if (!element || !hero) return;
+    const isFirstBuild = firstBuild.current;
+    firstBuild.current = false;
+    const q = gsap.utils.selector(element);
+    const mm = gsap.matchMedia();
 
-  const choose = useCallback((index: number) => {
-    // Manual flavour selection takes priority, without restarting an entrance.
-    const motion = intro.current;
-    if (motion.phase !== 'done') {
-      motion.phase = 'done';
-      motion.value = 1;
-      cancelAnimationFrame(motion.frame);
-      motion.frame = 0;
-      if (track.current) updateScroll(track.current);
-    }
-    setActive((index + scenes.length) % scenes.length);
-  }, [updateScroll]);
+    mm.add({ motion: MOTION_QUERY, wide: '(min-width: 761px)', finePointer: '(pointer: fine)' }, context => {
+      const { motion, wide, finePointer } = context.conditions as Record<string, boolean>;
+      if (!motion) {
+        element.dataset.journey = 'static';
+        return () => { delete element.dataset.journey; };
+      }
+      // The product becomes a fixed companion before anything is measured.
+      element.dataset.journey = 'on';
+      // Bands show copy for the travelling product (burger or shake).
+      document.documentElement.dataset.burgerCompanion = kind;
 
+      const stage = q('.journey-stage')[0] as HTMLElement;
+      const travel = q('.journey-travel')[0] as HTMLElement;
+      const food = q('.journey-food')[0] as HTMLElement;
+      // Rebuilds (flavour change, breakpoint change) start from clean elements.
+      gsap.set(q('.journey-type, .journey-copy, .journey-stage, .journey-travel, .journey-food, .journey-food-shadow, .journey-label, .journey-pop, .journey-companion'), { clearProps: 'all' });
+      gsap.set(travel, { transformOrigin: '50% 50%' });
+      gsap.set(food, { transformOrigin: '50% 90%' });
+
+      // Resolve outside the component scope: useGSAP scopes selector strings.
+      const footer = document.getElementById('site-footer');
+      const slots = () => Array.from(document.querySelectorAll<HTMLElement>('.bite-break-slot'));
+      // The page timeline maps band positions to time, so it is rebuilt whenever
+      // a refresh finds the layout has moved (late fonts, sticky scenes, resizes).
+      let eatTimeline: gsap.core.Timeline | null = null;
+      const layout = () => [window.innerWidth, window.innerHeight, ...[element, ...slots(), ...document.querySelectorAll('[data-lane]'), footer]
+        .map(node => node ? Math.round(node.getBoundingClientRect().top + window.scrollY) : -1)].join(',');
+      let built = '';
+      const buildEat = () => {
+        built = layout();
+        eatTimeline?.scrollTrigger?.kill();
+        eatTimeline?.kill();
+        const vh = window.innerHeight;
+        const startPx = element.getBoundingClientRect().top + window.scrollY;
+        const endPx = Math.max(startPx + 1, ScrollTrigger.maxScroll(window));
+        /** Scroll position (px) → timeline time (0–10). */
+        const at = (px: number) => gsap.utils.clamp(0, 10, ((px - startPx) / (endPx - startPx)) * 10);
+        gsap.set(travel, { x: 0, y: 0, scale: 1, rotation: TILT[0], rotationY: 0, transformPerspective: 1400 });
+
+        // Stops in page order: the hero, then every band's landing spot and every
+        // section lane. The stage is fixed, so its box is in viewport coordinates.
+        const home = stage.getBoundingClientRect();
+        const homeX = home.left + home.width / 2, homeY = home.top + home.height / 2;
+        const narrow = !wide;
+        type Stop = { x: number; s: number; r: number; land: number; leaveBy: number; y: (px: number) => number };
+        const stops: Stop[] = [{ x: 0, s: 1, r: TILT[0], land: 0, leaveBy: Infinity, y: px => -px }];
+        Array.from(document.querySelectorAll<HTMLElement>('.bite-break-slot, [data-lane]')).forEach((node, index) => {
+          const box = node.getBoundingClientRect();
+          const top = box.top + window.scrollY;
+          const r = TILT[(index + 1) % TILT.length];
+          if (node.classList.contains('bite-break-slot')) {
+            // A band: land in its spot and ride along with it.
+            const cy = top + box.height / 2;
+            stops.push({ x: box.left + box.width / 2 - homeX, s: box.width / Math.max(1, home.width), r, land: cy - vh * LAND_AT, leaveBy: Infinity, y: px => cy - px - homeY });
+          } else {
+            // A section lane: hold a spot on the screen while the section scrolls by.
+            const lane = (narrow ? LANE.compact : LANE.wide)[node.dataset.lane === 'left' ? 'left' : 'right'];
+            const width = window.innerWidth * lane.w * (kind === 'shakes' ? .5 : 1);
+            const y = vh * lane.y - homeY;
+            stops.push({ x: window.innerWidth * lane.x - homeX, s: width / Math.max(1, home.width), r, land: top - vh * .2, leaveBy: top + box.height - vh * .55, y: () => y });
+          }
+        });
+
+        const eat = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: { id: 'journey-eat', trigger: element, start: 'top top', end: 'max', scrub: .6, invalidateOnRefresh: true },
+        });
+
+        /** [landed, done eating] for each stop after the hero: bites and sips happen in there. */
+        const holds: [number, number][] = [];
+        stops.forEach((stop, index) => {
+          const next = stops[index + 1];
+          const leave = next ? Math.max(stop.land + vh * .3, Math.min(stop.leaveBy, next.land - vh * FLIGHT)) : endPx;
+          // Stay with this stop: ride with the hero or band, or hold the lane.
+          eat.fromTo(travel, { y: stop.y(stop.land) }, { y: stop.y(leave), duration: Math.max(.001, at(leave) - at(stop.land)), immediateRender: index === 0 }, at(stop.land));
+          if (index > 0) holds.push([at(stop.land - vh * .04), at(Math.min(leave, stop.land + vh * EAT_FOR))]);
+          if (!next) return;
+          // Then flip across to the next stop.
+          const flight = Math.max(.001, at(next.land) - at(leave));
+          eat.fromTo(travel,
+            { x: stop.x, y: stop.y(leave), scale: stop.s, rotation: stop.r, rotationY: 0 },
+            { x: next.x, y: next.y(next.land), scale: next.s, rotation: next.r, rotationY: 360, duration: flight, ease: 'power2.inOut', immediateRender: false }, at(leave));
+          // A little extra air mid-flight.
+          eat.fromTo(food, { yPercent: 0 }, { yPercent: -14, duration: flight / 2, ease: 'sine.out', immediateRender: false }, at(leave));
+          eat.fromTo(food, { yPercent: -14 }, { yPercent: 0, duration: flight / 2, ease: 'sine.in', immediateRender: false }, at(leave) + flight / 2);
+        });
+        // Spread each band's share of bites (or sips) across its eating window.
+        const schedule = (perStop: readonly number[], fallback: number[]) => {
+          if (holds.length !== perStop.length) return fallback;
+          return holds.flatMap(([from, to], index) => Array.from({ length: perStop[index] },
+            (_, k) => from + ((to - from) * (k + 1)) / (perStop[index] + 1) - BITE_LENGTH / 2));
+        };
+        const biteTimes = schedule(BITES_PER_STOP, BITE_AT);
+        const sipTimes = schedule(SIPS_PER_STOP, [1, 2.5, 3.8, 5.1, 6.4, 7.5, 8.4]);
+
+        // The hero hands the product over as it leaves.
+        const heroOut = at(startPx + element.offsetHeight * .8);
+        eat.fromTo(q('.journey-type'), { yPercent: 0, scale: 1 }, { yPercent: 18, scale: .9, duration: heroOut }, 0);
+        eat.fromTo(q('.journey-label'), { autoAlpha: 1 }, { autoAlpha: 0, duration: Math.min(.3, heroOut * .3) }, 0);
+        eat.fromTo(q('.journey-food-shadow'), { opacity: .8 }, { opacity: 0, duration: heroOut * .5 }, heroOut * .2);
+
+        if (kind !== 'shakes') {
+          // Bites: each one moves in from outside the food and stays.
+          const height = foodViewBox(kind).h;
+          BITES.forEach((_, index) => {
+            const start = biteStart(index, height);
+            const at = biteTimes[index];
+            // The bite, its shading and its crumb edge all move together.
+            eat.fromTo(q(`[data-bite="${index}"]`), { x: start.x, y: start.y }, { x: 0, y: 0, duration: BITE_LENGTH, ease: 'power3.in' }, at);
+            // The jaw closing: a quick squash, then the stack settles.
+            eat.fromTo(food, { scaleY: 1, scaleX: 1 }, { scaleY: .96, scaleX: 1.02, duration: .12, ease: 'power1.out', immediateRender: false }, at + BITE_LENGTH - .06);
+            eat.fromTo(food, { scaleY: .96, scaleX: 1.02 }, { scaleY: 1, scaleX: 1, duration: .25, ease: 'power1.inOut', immediateRender: false }, at + BITE_LENGTH + .06);
+            // Crumbs pop off the new edge and fall away.
+            q(`[data-crumbs="${index}"] .food-crumb`).forEach((crumb, k) => {
+              const fly = { x: Number(crumb.dataset.dx), y: Number(crumb.dataset.dy), r: Number(crumb.dataset.spin) };
+              eat.fromTo(crumb, { opacity: 0 }, { opacity: 1, duration: .04 }, at + BITE_LENGTH - .04);
+              eat.fromTo(crumb, { x: 0, y: 0, rotation: 0 }, { x: fly.x, y: fly.y, rotation: fly.r, duration: .6 + k * .04, ease: 'power2.in', svgOrigin: `${crumb.getAttribute('cx')} ${crumb.getAttribute('cy')}` }, at + BITE_LENGTH - .04);
+              eat.fromTo(crumb, { opacity: 1 }, { opacity: 0, duration: .2, immediateRender: false }, at + BITE_LENGTH + .4 + k * .04);
+            });
+          });
+          // Only the last small piece fades.
+          eat.fromTo(q('.food-body'), { opacity: 1 }, { opacity: 0, duration: .4, ease: 'power1.in' }, biteTimes[biteTimes.length - 1] + .3);
+        } else {
+          // Sips: cream first, then the level drops in five sips.
+          const level = { f: 0 };
+          const drink = q('.shake-level')[0], above = q('.shake-above')[0], surface = q('.shake-surface')[0];
+          const apply = () => {
+            const y = SHAKE_LEVEL.full + level.f * (SHAKE_LEVEL.empty - SHAKE_LEVEL.full);
+            const top = shakeSurface(y);
+            drink?.setAttribute('y', `${y}`);
+            above?.setAttribute('height', `${Math.max(0, y - 300)}`);
+            surface?.setAttribute('cy', `${y}`);
+            surface?.setAttribute('cx', `${top.cx}`);
+            surface?.setAttribute('rx', `${top.rx}`);
+            surface?.setAttribute('opacity', `${gsap.utils.clamp(0, 1, (level.f - .04) / .06) * gsap.utils.clamp(0, 1, (1 - level.f) / .05)}`);
+          };
+          apply();
+          eat.fromTo(q('.shake-cream-group'), { y: 0, scaleY: 1, opacity: 1 }, { y: 230, scaleY: .5, opacity: 0, duration: CREAM.dur, ease: 'power2.in', transformOrigin: '50% 100%' }, sipTimes[0] - CREAM.dur / 2);
+          let from = 0;
+          SIPS.forEach((sip, index) => {
+            eat.fromTo(level, { f: from }, { f: sip.to, duration: SIP_LENGTH, ease: 'power1.inOut', onUpdate: apply, immediateRender: false }, sipTimes[index + 1]);
+            from = sip.to;
+          });
+          // The empty cup holds for a beat, then cup and straw leave together.
+          eat.fromTo(food, { autoAlpha: 1, y: 0, scale: 1 }, { autoAlpha: 0, y: -24, scale: .9, duration: CUP_GONE.dur, ease: 'power2.in' }, sipTimes[sipTimes.length - 1]);
+        }
+        // Comic sound effects pop out on every bite or sip.
+        const popTimes = kind === 'shakes'
+          ? sipTimes.map((time, index) => time + (index === 0 ? CREAM.dur * .45 : index === sipTimes.length - 1 ? CUP_GONE.dur * .3 : SIP_LENGTH * .55))
+          : biteTimes.map(time => time + BITE_LENGTH - .02);
+        q('.journey-pop').forEach((pop, index) => {
+          const time = popTimes[index];
+          if (time === undefined) return;
+          eat.fromTo(pop, { autoAlpha: 0, scale: .2, rotation: -35 }, { autoAlpha: 1, scale: 1, rotation: index % 2 ? 9 : -9, duration: .1, ease: 'back.out(3)' }, time);
+          eat.fromTo(pop, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: 1.3, duration: .08, ease: 'power1.in', immediateRender: false }, time + .16);
+        });
+        eat.set({}, {}, T.end);
+        eatTimeline = eat;
+      };
+      context.add(buildEat);
+      const onRefresh = () => { if (layout() !== built) context.add(buildEat); };
+      ScrollTrigger.addEventListener('refresh', onRefresh);
+
+      // The menu link stays; only the product (by then crumbs) steps aside for the footer.
+      if (footer) ScrollTrigger.create({ trigger: footer, start: 'top 40%', end: 'max', onToggle: self => gsap.to(stage, { autoAlpha: self.isActive ? 0 : 1, duration: .35, overwrite: true }) });
+
+      // Rebuilt triggers are created after the ones below them; keep refreshes in page order.
+      if (!isFirstBuild || introPlayed.current) { ScrollTrigger.sort(); ScrollTrigger.refresh(); }
+
+      // ── Opening (once per visit, only from the top) ──────────────────────
+      if (isFirstBuild && !introPlayed.current && window.scrollY < 40) {
+        introPlayed.current = true;
+        gsap.timeline({ defaults: { ease: 'expo.out' } })
+          .from(q('.journey-ghost'), { yPercent: 14, opacity: 0, duration: 1.3 }, 0)
+          .from(q('.journey-intro'), { y: 70, scale: .9, opacity: 0, duration: 1.4 }, .12)
+          .from(q('.journey-word > span'), { yPercent: 110, duration: 1, stagger: .07 }, .3)
+          .from(q('.journey-copy-rest'), { y: 14, opacity: 0, duration: .9, stagger: .08 }, .55)
+          .from(q('.journey-cta-inner'), { scale: .6, rotation: -25, opacity: 0, duration: 1 }, .7)
+          .from(q('.journey-flavours, .journey-cue'), { y: 12, opacity: 0, duration: .8, stagger: .1 }, .8)
+          .from(q('.journey-labels'), { opacity: 0, duration: .8, ease: 'power2.out' }, 1.05);
+      } else if (!isFirstBuild) {
+        // Flavour change: the new product arrives in place, at the same consumption progress.
+        gsap.fromTo(q('.journey-swap'), { opacity: 0, y: 26, rotation: -5, scale: .95 }, { opacity: 1, y: 0, rotation: 0, scale: 1, duration: .7, ease: 'expo.out' });
+        gsap.fromTo(q('.journey-word > span'), { yPercent: 105 }, { yPercent: 0, duration: .7, stagger: .05, ease: 'expo.out' });
+        gsap.fromTo(q('.journey-ghost'), { opacity: 0, yPercent: 6 }, { opacity: 1, yPercent: 0, duration: .8, ease: 'expo.out' });
+      }
+
+      // Pointer depth on its own wrapper, only while the product is in the hero.
+      let detachPointer = () => {};
+      if (finePointer) {
+        const pointer = q('.journey-pointer')[0] as HTMLElement;
+        const type = q('.journey-type')[0] as HTMLElement;
+        gsap.set(pointer, { transformPerspective: 1000 });
+        gsap.set(type, { transformPerspective: 1400 });
+        // The big lettering leans the other way, so the burger floats in front of it.
+        const typeX = gsap.quickTo(type, 'rotationX', { duration: 1.1, ease: 'power3' });
+        const typeY = gsap.quickTo(type, 'rotationY', { duration: 1.1, ease: 'power3' });
+        const rotateX = gsap.quickTo(pointer, 'rotationX', { duration: .9, ease: 'power3' });
+        const rotateY = gsap.quickTo(pointer, 'rotationY', { duration: .9, ease: 'power3' });
+        const move = (event: PointerEvent) => {
+          const box = hero.getBoundingClientRect();
+          const weight = 1 - gsap.utils.clamp(0, 1, window.scrollY / (hero.offsetHeight * .4));
+          const nx = (event.clientX - box.left) / box.width - .5, ny = (event.clientY - box.top) / box.height - .5;
+          rotateY(nx * 8 * weight); rotateX(-ny * 5 * weight);
+          typeY(-nx * 14 * weight); typeX(ny * 10 * weight);
+        };
+        const reset = () => { rotateX(0); rotateY(0); typeX(0); typeY(0); };
+        hero.addEventListener('pointermove', move);
+        hero.addEventListener('pointerleave', reset);
+        detachPointer = () => { hero.removeEventListener('pointermove', move); hero.removeEventListener('pointerleave', reset); };
+      }
+
+      return () => {
+        ScrollTrigger.removeEventListener('refresh', onRefresh);
+        detachPointer();
+        delete element.dataset.journey;
+        delete document.documentElement.dataset.burgerCompanion;
+      };
+    }, element);
+
+    return () => mm.revert();
+  }, { scope: root, dependencies: [active], revertOnUpdate: true });
+
+  // Measurements depend on the display font and late layout; refresh once both settle.
   useEffect(() => {
-    const element = track.current;
-    const artwork = hero.current;
-    if (!element || !artwork || intro.current.phase === 'done') return;
     let disposed = false;
-    let startedAt: number | undefined;
-    const images = Array.from(artwork.querySelectorAll<HTMLImageElement>('.burger-layer'));
-    const pendingImages = new Set(images.filter(image => !image.complete));
-    const tick = (now: number) => {
-      const motion = intro.current;
-      motion.frame = 0;
-      if (disposed || motion.phase !== 'opening') return;
-      startedAt ??= now;
-      // Hold the assembled product briefly, then ease its layers apart.
-      motion.value = smoothstep(220, 1640, now - startedAt);
-      updateScroll(element);
-      if (motion.phase !== 'opening') return;
-      if (motion.value === 1) motion.phase = 'done';
-      else motion.frame = requestAnimationFrame(tick);
-    };
-    const start = () => {
-      if (disposed || intro.current.phase !== 'waiting' || pendingImages.size) return;
-      intro.current.phase = 'opening';
-      intro.current.frame = requestAnimationFrame(tick);
-    };
-    const settled = (event: Event) => {
-      pendingImages.delete(event.currentTarget as HTMLImageElement);
-      start();
-    };
-    images.forEach(image => {
-      image.addEventListener('load', settled);
-      image.addEventListener('error', settled);
-    });
-    start();
-    return () => {
-      disposed = true;
-      cancelAnimationFrame(intro.current.frame);
-      intro.current.frame = 0;
-      // Strict Mode can set up the same effect again before its first frame.
-      if (intro.current.phase === 'opening') intro.current.phase = 'waiting';
-      images.forEach(image => {
-        image.removeEventListener('load', settled);
-        image.removeEventListener('error', settled);
-      });
-    };
-  }, [updateScroll]);
-
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => setReduced(media.matches);
-    sync();
-    media.addEventListener('change', sync);
-    return () => media.removeEventListener('change', sync);
+    const refresh = () => { if (!disposed) ScrollTrigger.refresh(); };
+    document.fonts?.ready.then(refresh);
+    if (document.readyState !== 'complete') window.addEventListener('load', refresh, { once: true });
+    return () => { disposed = true; window.removeEventListener('load', refresh); };
   }, []);
 
-  // Preload the next manually selectable flavour without advancing the scene.
-  useEffect(() => { warmFlavour(scenes[(active + 1) % scenes.length].id); }, [active]);
+  // Warm every flavour so a switch mid-scroll never shows a half-loaded product.
+  useEffect(() => { (['beef', 'chicken', 'shakes'] as FoodKind[]).forEach(warmFlavour); }, []);
 
-  return <div className="motion-experience scroll-driven-hero" data-playing={false} data-moving={!reduced} data-reduced={reduced}>
-    <div ref={track} className="hero-scroll-track">
-      <section ref={hero} className={`motion-hero motion-hero--${scene.theme} motion-hero--${scene.id}`} aria-label="Discover BRIM favourites" onKeyDown={e => {
-        if (e.target instanceof HTMLInputElement) return;
-        if (e.key === 'ArrowRight') { e.preventDefault(); choose(active + 1); }
-        if (e.key === 'ArrowLeft') { e.preventDefault(); choose(active - 1); }
+  return <div ref={root} className={`journey journey--${scene.id} journey--${scene.theme}`} data-brimmy-quiet="">
+    <section ref={pin} className="journey-pin" aria-label="Discover BRIM favourites"
+      onKeyDown={event => {
+        if (event.target instanceof HTMLInputElement) return;
+        if (event.key === 'ArrowRight') { event.preventDefault(); choose(active + 1); }
+        if (event.key === 'ArrowLeft') { event.preventDefault(); choose(active - 1); }
+      }}
+      onTouchStart={event => { touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; }}
+      onTouchCancel={() => { touchStart.current = null; }}
+      onTouchEnd={event => {
+        if (!touchStart.current) return;
+        const dx = event.changedTouches[0].clientX - touchStart.current.x;
+        const dy = event.changedTouches[0].clientY - touchStart.current.y;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) choose(active + (dx < 0 ? 1 : -1));
+        touchStart.current = null;
       }}>
-        <div className="motion-grain" aria-hidden="true"/>
-        <div className="motion-type-scroll" aria-hidden="true"><span className="motion-ghost">{scene.ghost}</span></div>
-        <div className="motion-topline">
-          <span className="hero-brandline">{scene.product}</span>
-          <a className="hero-skip" href="#on-the-menu">Skip to menu</a>
+
+      <div className="journey-scene">
+        <div className="journey-scene-inner">
+          <div className="journey-grain" aria-hidden="true"/>
+          <div className="journey-type" aria-hidden="true"><span className="journey-ghost">{scene.ghost}</span></div>
+          <div className="journey-topline">
+            <span className="journey-product-name">{scene.product}</span>
+            <a className="journey-skip" href="#on-the-menu">Skip to menu</a>
+          </div>
+          <div className="journey-copy">
+            <h1 className="journey-title">{scene.words.map(word => <span className="journey-word" key={word}><span>{word}</span></span>)}</h1>
+            <p className="journey-description journey-copy-rest">{scene.description}</p>
+            <Link href="/locations/" className="journey-location journey-copy-rest"><PinIcon/>Find a BRIM</Link>
+          </div>
+          <div className="journey-cta">
+            <Link className="journey-cta-inner" href={`/menu/?category=${scene.category}`}><span>{scene.cta}</span><span aria-hidden="true">+</span></Link>
+          </div>
+          <div className="journey-bar">
+            <div className="journey-flavours" role="group" aria-label="Choose a flavour">
+              {scenes.map((entry, index) => <button type="button" key={entry.id} className={active === index ? 'selected' : ''}
+                aria-pressed={active === index} aria-label={entry.label} onClick={() => choose(index)}>
+                <span className="journey-thumb" aria-hidden="true"><img src={`/images/motion/${entry.thumb}-480.webp`} alt="" width="64" height="64" decoding="async"/></span>
+                <span className="journey-flavour-name">{entry.short}</span>
+              </button>)}
+            </div>
+            <div className="journey-cue" aria-hidden="true">
+              <span className="journey-instruction">{scene.instruction.map(word => <b key={word}>{word}</b>)}</span>
+              <span className="journey-cue-arrow">↓</span>
+            </div>
+          </div>
         </div>
-        <div className="motion-copy">
-          <h1 className="motion-title" id="motion-title">{scene.words.map(word => <span key={word}>{word}</span>)}</h1>
-          <p className="motion-description">{scene.description}</p>
-          <Link href="/locations/" className="motion-location"><PinIcon/>Find a BRIM</Link>
+      </div>
+
+      <div className="journey-finish" role="group" aria-labelledby="journey-finish-title">
+        <div className="journey-finish-copy">
+          <p className="journey-kicker">{scene.kicker}</p>
+          <h2 id="journey-finish-title" className="journey-finish-title" aria-label={scene.product}>
+            {scene.landing.map(line => <span className="journey-finish-line" aria-hidden="true" key={line}><span>{line}</span></span>)}
+          </h2>
+          {item && <p className="journey-finish-description">{item.description}</p>}
+          <div className="journey-finish-actions">
+            <Link href={`/menu/?category=${scene.category}`} className="button journey-finish-button">{scene.landingCta}</Link>
+            <Link href="/locations/" className="journey-finish-link"><PinIcon/>Find a BRIM</Link>
+          </div>
         </div>
-        <Link className="motion-menu-cta" href={`/menu/?category=${scene.category}`}><span>{scene.cta}</span><span aria-hidden="true">+</span></Link>
-        <div className={`motion-stage motion-stage--${scene.id}`} role="img" aria-label={`${scene.product}: ${scene.ingredients.join(', ')}`} onTouchStart={e => {
-          touchStart.current = {x: e.touches[0].clientX, y: e.touches[0].clientY};
-        }} onTouchCancel={() => { touchStart.current = null; }} onTouchEnd={e => {
-          if (!touchStart.current) return;
-          const dx = e.changedTouches[0].clientX - touchStart.current.x;
-          const dy = e.changedTouches[0].clientY - touchStart.current.y;
-          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) choose(active + (dx < 0 ? 1 : -1));
-          touchStart.current = null;
-        }}>
-          <div className="motion-scroll-art">
-            <div className="hero-current-scene">
-              <div className="food-actor food-actor--main">
-                <div className="hero-product-shadow" aria-hidden="true"/>
-                <Product index={active}/>
-                <div className="hero-ingredient-labels" aria-hidden="true">{scene.ingredients.map((ingredient, index) =>
-                  <span key={ingredient} className={`hero-ingredient-label hero-ingredient-label--${index + 1}`}><span>{ingredient}</span><i/></span>
-                )}</div>
+        <div className="journey-finish-art" aria-hidden="true">
+          {item && <FoodImage className="journey-finish-photo" src={item.image} alt="" width="1200" height="675" loading="lazy" sizes="(max-width: 760px) 90vw, 50vw"/>}
+        </div>
+      </div>
+
+      <p className="visually-hidden" aria-live="polite" aria-atomic="true">{scene.label}: {scene.product}</p>
+    </section>
+
+    {/* The companion: whole in the hero, then fixed while it flips from band to band. */}
+    <div className="journey-companion">
+      <div className="journey-stage" role="img" aria-label={`${scene.product}: ${scene.ingredients.join(', ')}`}>
+          <div className="journey-travel">
+            <div className="journey-pointer">
+              <div className="journey-intro">
+                <div className="journey-swap">
+                  <div className="journey-food">
+                    <span className="journey-food-shadow" aria-hidden="true"/>
+                    <ConsumableFood kind={kind} key={kind}/>
+                    <div className="journey-labels" aria-hidden="true">{scene.ingredients.map((ingredient, index) =>
+                      <span key={ingredient} className={`journey-label journey-label--${index + 1}`}><span>{ingredient}</span><i/></span>
+                    )}</div>
+                  </div>
+                  <div className="journey-pops" aria-hidden="true">{scene.pops.map((word, index) =>
+                    <span key={index} className={`journey-pop journey-pop--${index}`}><b>{word}</b></span>
+                  )}</div>
+                </div>
               </div>
             </div>
           </div>
         </div>
-        <div className="motion-bottom">
-          <div className="motion-flavours" role="group" aria-label="Choose a flavour">{scenes.map((item, index) => <button type="button" key={item.id} className={active === index ? 'selected' : ''} aria-pressed={active === index} aria-label={item.label} onClick={() => choose(index)}><span className="flavour-thumbnail" aria-hidden="true"><img src={`/images/motion/${item.main}-480.webp`} alt="" width="64" height="64" decoding="async"/></span><span className="flavour-button-copy">{['Burgers', 'Chicken', 'Shakes'][index]}</span><i aria-hidden="true"/></button>)}</div>
-          <span className="hero-scroll-cue" aria-hidden="true">Scroll to stack it <span>↓</span></span>
-        </div>
-        <p className="visually-hidden" aria-live="polite" aria-atomic="true">{scene.label}: {scene.product}</p>
-      </section>
     </div>
   </div>;
 }
+
+// Exposed for anyone retiming the sequence.
+export const journeyTiming = { BITES_PER_STOP, SIPS_PER_STOP, BITE_AT, BITE_LENGTH, LAND_AT, FLIGHT, EAT_FOR, TILT, LANE, CREAM, SIPS, CUP_GONE } as const;

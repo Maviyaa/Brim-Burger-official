@@ -21,7 +21,7 @@ export function HomeLocations() {
             const actionId = `${titleId}-action`;
             return (
               <li key={location.id} data-reveal style={{ '--reveal-delay': `${(index % 2) * 70}ms` } as CSSProperties}>
-                <Link href={`/locations/?branch=${location.id}#branch-details`} className={styles.card} aria-labelledby={`${actionId} ${titleId}`}>
+                <Link href={`/locations/?branch=${location.id}#branch-details`} className={styles.card} aria-labelledby={`${actionId} ${titleId}`} data-tilt="">
                   <span className={styles.mapMark} aria-hidden="true"><PinIcon /></span>
                   <div className={styles.cardBody}>
                     <p className={styles.neighbourhood}><PinIcon />{location.neighborhood}</p>

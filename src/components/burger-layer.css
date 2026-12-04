@@ -1,0 +1,20 @@
+/* Burger-layer palette: each section takes an ingredient's colours. Sections read
+   --layer-bg / --layer-ink / --layer-muted / --layer-line / --layer-button-*. */
+.burger-layer{position:relative;background:var(--layer-bg);color:var(--layer-ink)}
+.burger-layer{--layer-dark:#0e0e0d;--layer-light:#f6f5f0}
+/* Black layers: hero (top bun), menu (patty), sides (lettuce), locations (sauce), franchising (mayo). */
+.burger-layer:is(.burger-layer--bun,.burger-layer--patty,.burger-layer--lettuce,.burger-layer--sauce,.burger-layer--mayo){--layer-bg:var(--layer-dark);--layer-ink:#f6f5f0;--layer-muted:#bdbdb6;--layer-line:#ffffff22;--layer-button-bg:#f6f5f0;--layer-button-ink:#0e0e0d;--extrude:#3c3c39;--extrude-far:#1c1c1a}
+/* White layers: every bite break band. */
+.burger-layer:is(.burger-layer--cheese,.burger-layer--pickle,.burger-layer--tomato,.burger-layer--bun-base){--layer-bg:var(--layer-light);--layer-ink:#0e0e0d;--layer-muted:#55554f;--layer-line:#0e0e0d22;--layer-button-bg:#0e0e0d;--layer-button-ink:#f6f5f0;--extrude:#b9b9b2;--extrude-far:#8d8d86}
+
+/* The ingredient edge hangs over the top of the next layer. */
+.burger-layer-edge{position:absolute;left:0;bottom:1px;z-index:7;display:block;width:100%;transform:translateY(100%);pointer-events:none;overflow:visible}
+.burger-layer-edge path{fill:var(--layer-bg)}
+.burger-layer-edge{filter:drop-shadow(0 8px 6px #00000026)}
+
+/* Lanes: while the travelling burger rides beside a content section, that
+   section's content moves over to give it room (desktop, motion on). */
+@media (min-width:761px){
+  html[data-burger-companion] .burger-layer--lane-right>:first-child{padding-right:max(30vw,280px)}
+  html[data-burger-companion] .burger-layer--lane-left>:first-child{padding-left:max(30vw,280px)}
+}

@@ -2,7 +2,7 @@
 .taste-scroll {
   --taste-progress: 0;
   position: relative;
-  background: #141414;
+  background: var(--layer-bg, #141414);
   color: #f8f8f4;
   scroll-margin-top: var(--header-height);
 }
@@ -194,7 +194,7 @@
   .sides-product-footer { text-align: center; gap: 18px; padding-top: 22px; }
   .sides-product-footer > p { font-size: 24px; }
   .sides-menu-link { justify-self: stretch; min-height: 50px; }
-  .sides-description { order: 4; text-align: center; margin: 22px auto 0; min-height: 0; max-width: 420px; }
+  .sides-description { order: 4; text-align: center; margin: 22px auto 0; min-height: 4.8em; max-width: 420px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

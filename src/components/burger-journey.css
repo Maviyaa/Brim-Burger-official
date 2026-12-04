@@ -1,0 +1,204 @@
+/* ───────────────────────────────────────────────────────────────────────────
+   BRIM hero · "Scroll to finish it"
+   Default (no JS, reduced motion, very short screens): a static hero with the
+   whole product, followed by the product card in normal flow.
+   [data-journey='on'] (set by GSAP matchMedia): one pinned stage in which the
+   product is eaten / drunk with scroll, then the finish card takes its place.
+   Geometry tokens: --food-w / --food-y / --food-aspect.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.journey{
+  --gutter:clamp(22px,4.7vw,80px);
+  --scene-h:clamp(560px,calc(100svh - var(--header-height)),1100px);
+  --bar-h:88px;
+  --j-ink:#f6f5f0;--j-paper:#0e0e0d;--j-line:#ffffff26;--j-muted:#f6f5f0b8;
+  --type-ink:#f6f5f0;
+  --food-aspect:1024/737;--food-w:min(44vw,57svh,700px);--food-y:.53;
+  position:relative;background:#f8f8f4;color:var(--j-ink)
+}
+.journey--paper{--j-ink:#171717;--j-paper:#efeee8;--j-line:#17171726;--j-muted:#171717b0;--type-ink:#171717}
+.journey--chicken{--food-aspect:1024/759}
+.journey--shakes{--food-aspect:580/1010;--food-w:min(25vw,33svh,350px);--food-y:.5}
+
+.journey-pin{position:relative;isolation:isolate}
+.journey-scene{position:relative;z-index:1;height:var(--scene-h);overflow:hidden;background:var(--j-paper);color:var(--j-ink)}
+.journey-scene-inner{position:absolute;inset:0}
+.journey-grain{position:absolute;inset:0;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.2' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
+/* A soft studio pool of light behind the food; quieter than the lettering. */
+.journey-scene-inner::before{content:'';position:absolute;left:50%;top:calc(var(--food-y) * 100%);width:min(90vw,1100px);aspect-ratio:1.6;translate:-50% -50%;background:radial-gradient(closest-side,#ffffff14,transparent);pointer-events:none}
+.journey--paper .journey-scene-inner::before{background:radial-gradient(closest-side,#ffffffb0,transparent)}
+
+/* Oversized lettering: sized by width, capped by height so it never crowds the copy. */
+.journey-type{position:absolute;left:0;right:0;top:clamp(50px,7svh,72px);display:flex;justify-content:center;pointer-events:none;transform-origin:50% 30%;will-change:transform,opacity}
+.journey-ghost{display:block;font-family:var(--font-display);font-weight:800;line-height:.86;letter-spacing:-.065em;white-space:nowrap;color:var(--type-ink);font-size:min(32vw,54svh);padding-right:.04em}
+.journey--chicken .journey-ghost{font-size:min(21.6vw,40svh)}
+.journey--shakes .journey-ghost{font-size:min(26.5vw,48svh)}
+
+.journey-topline{position:absolute;z-index:4;top:14px;left:var(--gutter);right:var(--gutter);display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:.8125rem}
+.journey-product-name{opacity:.72}
+.journey-skip{padding:10px 0 10px 12px;font-size:.875rem;font-weight:600;text-underline-offset:5px}
+.journey-skip:hover{text-decoration:underline}
+
+/* Headline block: bottom-left, with a backing that keeps it legible over the lettering. */
+.journey-copy{position:absolute;z-index:4;left:var(--gutter);bottom:calc(var(--bar-h) + 34px);width:min(330px,34vw);isolation:isolate}
+.journey-copy::before{content:'';position:absolute;z-index:-1;inset:-26px -60px -22px -40px;background:radial-gradient(farthest-side at 30% 55%,var(--j-paper) 55%,transparent);opacity:.92;pointer-events:none}
+.journey-title{font-family:var(--font-display);font-weight:800;font-size:clamp(30px,2.75vw,44px);line-height:1;letter-spacing:-.045em}
+.journey-word{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em;margin:0 .16em -.06em 0}
+.journey-word:last-child{display:block}
+.journey-word>span{display:block}
+.journey-description{margin-top:14px;max-width:28ch;font-size:1rem;line-height:1.6;color:var(--j-muted)}
+.journey-location{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:10px;font-size:.875rem;font-weight:700;border-bottom:1px solid var(--j-line)}
+.journey-location:hover{border-color:currentColor}
+.journey-location svg{width:17px;height:17px}
+
+/* The menu link stays put for the whole scene. */
+.journey-cta{position:absolute;z-index:6;right:var(--gutter);bottom:calc(var(--bar-h) + 34px)}
+.journey-cta-inner{width:128px;height:128px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px;text-align:center;background:var(--j-ink);color:var(--j-paper);box-shadow:0 0 0 6px var(--j-paper),0 0 0 7px var(--j-line);transition:transform .45s cubic-bezier(.16,1,.3,1),box-shadow .3s}
+.journey-cta-inner>span:first-child{font-size:.875rem;font-weight:700;line-height:1.25;max-width:90px}
+.journey-cta-inner>span:last-child{font-size:22px;line-height:1;font-weight:300;transition:transform .45s cubic-bezier(.16,1,.3,1)}
+.journey-cta-inner:hover{transform:rotate(-6deg) scale(1.04);box-shadow:0 0 0 6px var(--j-paper),0 0 0 7px var(--j-ink)}
+.journey-cta-inner:hover>span:last-child{transform:rotate(90deg)}
+
+.journey-bar{position:absolute;z-index:5;left:var(--gutter);right:var(--gutter);bottom:0;height:var(--bar-h);display:flex;align-items:stretch;justify-content:space-between;gap:24px;border-top:1px solid var(--j-line)}
+.journey-flavours{display:flex;gap:30px}
+.journey-flavours button{position:relative;display:flex;align-items:center;gap:11px;min-width:120px;padding:0;border:0;background:none;color:inherit;font-size:.875rem;opacity:.55;transition:opacity .25s}
+.journey-flavours button::after{content:'';position:absolute;left:0;right:0;top:-1px;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.journey-flavours button:hover,.journey-flavours button.selected{opacity:1}
+.journey-flavours button.selected::after{transform:scaleX(1)}
+.journey-thumb{position:relative;width:48px;height:48px;flex-shrink:0}
+.journey-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:rotate(-6deg) scale(.92);transition:transform .5s cubic-bezier(.16,1,.3,1);filter:drop-shadow(0 4px 3px #0003)}
+.journey-flavours button:is(.selected,:hover,:focus-visible) .journey-thumb img{transform:rotate(0) translateY(-3px) scale(1.04)}
+
+/* "Scroll. Bite. Repeat." Room on the right for Brimmy. */
+.journey-cue{display:flex;align-items:center;gap:14px;margin-right:72px;white-space:nowrap}
+.journey-instruction{display:flex;gap:.45em;font-family:var(--font-display);font-size:1.0625rem;letter-spacing:-.02em}
+.journey-instruction b{font-weight:800}
+.journey-instruction b:nth-child(2){opacity:.55}
+.journey-cue-arrow{font-size:18px;animation:journey-cue 2.2s ease-in-out infinite}
+@keyframes journey-cue{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
+
+/* ── Food stage  ───────────────────────────────────────────────────────────── */
+.journey-stage{position:absolute;z-index:3;left:50%;top:calc(var(--scene-h) * var(--food-y));width:var(--food-w);aspect-ratio:var(--food-aspect);translate:-50% -50%;pointer-events:none}
+.journey-travel,.journey-pointer,.journey-intro,.journey-swap,.journey-food{position:absolute;inset:0}
+.journey-travel{will-change:transform}
+.journey-food{transform-origin:50% 90%}
+.journey-food-shadow{position:absolute;left:12%;width:76%;top:91%;height:9%;border-radius:50%;background:radial-gradient(closest-side,#000c,transparent);filter:blur(6px);opacity:.8}
+.journey--paper .journey-food-shadow{opacity:.35;top:94%}
+.food-svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 12px rgb(0 0 0 / .28))}
+.journey--paper .food-svg{filter:drop-shadow(0 10px 14px rgb(0 0 0 / .12))}
+/* The drawn clear cup: reads as empty plastic once the drink drops below. */
+.shake-glass{fill:#ffffff33;stroke:#7d7d76;stroke-opacity:.9;stroke-width:5}
+.shake-residue{opacity:1}
+.shake-rim{fill:none;stroke:#7d7d76;stroke-opacity:.9;stroke-width:5}
+
+/* Ingredient call-outs on the whole product; they step aside for the first bite. */
+.journey-labels{position:absolute;inset:0;z-index:6;pointer-events:none;display:none}
+.journey[data-journey='on'] .journey-labels{display:block}
+.journey-label{position:absolute;display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:.8125rem;line-height:1.3;rotate:4deg}
+.journey-label>span{padding:6px 10px;border-radius:2px;background:var(--j-paper);color:var(--j-ink);box-shadow:0 0 0 1px var(--j-line)}
+.journey-label>i{position:relative;width:clamp(26px,3.4vw,64px);height:1px;flex-shrink:0;background:var(--j-ink);opacity:.7}
+.journey-label>i::after{content:'';position:absolute;right:-2px;top:-2px;width:5px;height:5px;border-radius:50%;background:var(--j-ink)}
+.journey-label--1{right:93%;top:12%}
+.journey-label--2,.journey-label--3{left:93%;flex-direction:row-reverse}
+.journey-label--2>i::after,.journey-label--3>i::after{left:-2px;right:auto}
+.journey-label--2{top:38%}.journey-label--3{top:52%}
+.journey--chicken .journey-label--2{top:31%}.journey--chicken .journey-label--3{top:42%}
+.journey--shakes .journey-label--1{right:86%;top:14%}.journey--shakes .journey-label--2{left:72%;top:6%}.journey--shakes .journey-label--3{left:92%;top:62%}
+
+/* ── Finish card ──────────────────────────────────────────────────────────── */
+.journey-finish{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:40px;padding:clamp(56px,7vw,110px) var(--gutter);background:#f8f8f4;color:#171717}
+.journey-finish-copy{max-width:600px}
+.journey-kicker{font-size:.9375rem;font-weight:600;color:#5d5d57}
+.journey-finish-title{margin-top:14px;font-family:var(--font-display);font-weight:800;font-size:clamp(44px,5.8vw,100px);line-height:.92;letter-spacing:-.05em}
+.journey-finish-line{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
+.journey-finish-line>span{display:block}
+.journey-finish-description{margin-top:22px;max-width:44ch;font-size:1.0625rem;line-height:1.65;color:#55554f}
+.journey-finish-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:30px}
+.journey-finish-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.875rem;font-weight:700;border-bottom:1px solid currentColor;border-bottom-color:color-mix(in srgb,currentColor 30%,transparent)}
+.journey-finish-link:hover{border-bottom-color:currentColor}
+.journey-finish-link svg{width:17px;height:17px}
+.journey-finish-art{position:relative;aspect-ratio:16/9;width:min(100%,640px);justify-self:center}
+.journey-finish-photo{width:100%;height:100%;object-fit:contain}
+
+/* ── Comic sound effects: a black-and-white starburst per bite or sip ─────── */
+.journey-swap{container-type:inline-size}
+.journey-pops{position:absolute;inset:0;z-index:8;pointer-events:none;display:none}
+.journey[data-journey='on'] .journey-pops{display:block}
+.journey-pop{--star:polygon(50% 0%,61% 18%,82% 8%,79% 30%,100% 35%,84% 51%,97% 69%,74% 70%,70% 93%,52% 80%,33% 98%,28% 74%,4% 76%,16% 56%,0% 38%,21% 30%,17% 8%,38% 18%);
+  position:absolute;width:36cqw;aspect-ratio:1;display:grid;place-items:center;translate:-50% -50%;visibility:hidden;filter:drop-shadow(.6cqw .9cqw 0 #0e0e0d)}
+.journey-pop::before,.journey-pop::after{content:'';position:absolute;clip-path:var(--star)}
+.journey-pop::before{inset:0;background:#0e0e0d}
+.journey-pop::after{inset:5%;background:#f6f5f0;background-image:radial-gradient(#0e0e0d33 1px,transparent 1.4px);background-size:1.6cqw 1.6cqw}
+.journey-pop b{position:relative;z-index:1;font-family:var(--font-display);font-weight:800;font-size:7.4cqw;line-height:.9;letter-spacing:-.04em;color:#0e0e0d;text-align:center;max-width:78%;text-shadow:.04em .04em 0 #bdbdb6}
+/* Where each burst appears around the food (bites start top-right and move left). */
+.journey-pop--0{left:92%;top:8%}.journey-pop--1{left:96%;top:70%}.journey-pop--2{left:70%;top:-6%}
+.journey-pop--3{left:74%;top:86%}.journey-pop--4{left:40%;top:-8%}.journey-pop--5{left:30%;top:92%}.journey-pop--6{left:12%;top:30%}
+.journey--shakes .journey-pop{width:70cqw}
+.journey--shakes .journey-pop b{font-size:14cqw}
+.journey--shakes :is(.journey-pop--0,.journey-pop--2,.journey-pop--4){left:88%}
+.journey--shakes :is(.journey-pop--1,.journey-pop--3,.journey-pop--5){left:12%}
+.journey--shakes .journey-pop--6{left:50%;top:40%}
+
+/* ── Companion mode ─────────────────────────────────────────────────────────
+   The stage is fixed: at the top of the page it sits exactly where it does in
+   the hero; the page timeline moves it from band to band. */
+.journey[data-journey='on'] .journey-finish{display:none}
+.journey[data-journey='on'] .journey-stage{position:fixed;z-index:45;top:calc(var(--header-height) + var(--scene-h) * var(--food-y))}
+
+/* Before hydration the opening pose waits (with a failsafe reveal if scripts never run). */
+@media (prefers-reduced-motion:no-preference) and (min-height:500px){
+  .journey:not([data-journey]) :is(.journey-intro,.journey-ghost,.journey-copy-rest,.journey-cta-inner,.journey-flavours,.journey-cue){opacity:0;animation:journey-failsafe .6s 2.4s forwards}
+  .journey:not([data-journey]) .journey-word>span{transform:translateY(110%);animation:journey-failsafe .6s 2.4s forwards}
+}
+@keyframes journey-failsafe{to{opacity:1;transform:none}}
+
+/* ── Tablet ───────────────────────────────────────────────────────────────── */
+@media (max-width:1100px){
+  .journey{--food-w:min(54vw,56svh,640px)}
+  .journey--shakes{--food-w:min(30vw,32svh)}
+  .journey-copy{width:min(290px,36vw)}
+  .journey-cta-inner{width:112px;height:112px;padding:16px}
+  .journey-flavours{gap:20px}
+  .journey-flavours button{min-width:0}
+}
+@media (max-width:980px){.journey-labels,.journey[data-journey='on'] .journey-labels{display:none}}
+
+/* ── Phone composition: lettering top, food centre, copy and choices below ─ */
+@media (max-width:760px){
+  .journey{--bar-h:76px;--food-w:min(80vw,38svh,440px);--food-y:.43}
+  .journey--shakes{--food-w:min(40vw,27svh);--food-y:.42}
+  .journey-type{top:clamp(44px,7svh,64px)}
+  .journey-topline{top:6px;font-size:.75rem}
+  .journey-skip{font-size:.8125rem}
+  .journey-copy{bottom:calc(var(--bar-h) + 18px);width:calc(100% - 2 * var(--gutter) - 112px)}
+  .journey-copy::before{inset:-18px -30px -14px -24px}
+  .journey-title{font-size:clamp(24px,7vw,32px)}
+  .journey-description{margin-top:8px;font-size:.9375rem;line-height:1.5}
+  .journey-location{margin-top:4px}
+  .journey-cta{bottom:calc(var(--bar-h) + 22px)}
+  .journey-cta-inner{width:96px;height:96px;padding:12px;gap:3px;box-shadow:0 0 0 4px var(--j-paper),0 0 0 5px var(--j-line)}
+  .journey-cta-inner>span:first-child{font-size:.75rem}
+  .journey-cue{display:none}
+  .journey-bar{padding-right:64px}
+  .journey-flavours{flex:1;justify-content:space-between;gap:8px}
+  .journey-flavours button{gap:7px;font-size:.8125rem}
+  .journey-thumb{width:34px;height:34px}
+  .journey-finish{grid-template-columns:minmax(0,1fr);gap:24px;padding-block:56px}
+  .journey-finish-title{font-size:clamp(38px,11vw,60px);margin-top:8px}
+  .journey-finish-description{margin-top:14px;font-size:1rem;line-height:1.55}
+  .journey-finish-actions{margin-top:20px;gap:10px 22px}
+}
+@media (max-width:760px) and (max-height:740px){
+  .journey-description{display:none}
+}
+@media (max-width:380px){
+  .journey-flavour-name{font-size:.75rem}
+  .journey-thumb{width:28px;height:28px}
+  .journey-cta-inner{width:86px;height:86px}
+}
+
+/* ── Reduced motion: the same content, composed and still ─────────────────── */
+@media (prefers-reduced-motion:reduce){
+  .journey *,.journey *::before,.journey *::after{transition:none!important;animation:none!important}
+}
+

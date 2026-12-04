@@ -1,0 +1,22 @@
+/* Extruded 3D lettering: a stack of offset copies in two depths plus a soft
+   cast shadow. Colours come from the layer (--extrude / --extrude-far). */
+.editorial-home{--extrude:#3c3c39;--extrude-far:#1c1c1a}
+.editorial-home :is(.journey-ghost,.bite-break-word:not(.bite-break-word--outline),.burger-layer h2){
+  text-shadow:
+    .012em .012em 0 var(--extrude), .024em .024em 0 var(--extrude), .036em .036em 0 var(--extrude),
+    .048em .048em 0 var(--extrude-far), .06em .06em 0 var(--extrude-far), .072em .072em 0 var(--extrude-far),
+    .1em .14em .14em #0000004d
+}
+/* Outlined words get a single offset "ghost" so they read as hollow 3D letters. */
+.editorial-home .bite-break-word--outline{text-shadow:.05em .05em 0 var(--extrude)}
+/* The hero lettering is white on black: a deep grey extrusion. */
+.editorial-home .journey-ghost{--extrude:#4a4a46;--extrude-far:#262624}
+/* Smaller headings get a shallower extrusion. */
+.editorial-home .franchise-band h2{text-shadow:.03em .03em 0 #3c3c39,.06em .06em 0 #262624}
+
+/* 3D cards: tilt on hover needs a stable transform origin and a little lift. */
+.editorial-home [data-tilt]{transform-style:preserve-3d;will-change:transform}
+
+@media (prefers-reduced-motion:reduce){
+  .editorial-home [data-tilt]{will-change:auto}
+}
