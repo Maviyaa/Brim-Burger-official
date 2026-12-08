@@ -79,7 +79,7 @@
   touch-action: pan-y;
 }
 .sides-products { position: relative; min-height: 480px; isolation: isolate; }
-.sides-slide { position: absolute; inset: 0; opacity: var(--side-opacity); pointer-events: none; }
+.sides-slide { position: absolute; inset: 0; opacity: var(--side-opacity); pointer-events: none; will-change: opacity, transform; }
 .sides-word {
   position: absolute;
   top: 8%;

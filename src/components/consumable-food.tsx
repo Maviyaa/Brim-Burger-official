@@ -34,10 +34,42 @@ export const BITES = [
 const REF = { w: 1024, h: 850, cx: 512, cy: 425 };
 
 /** The real product photographs (official menu cutouts). */
-const PHOTOS: Record<'beef' | 'chicken', { src: string; w: number; h: number }> = {
-  beef: { src: '/images/motion/burger-900.webp', w: 854, h: 615 },
-  chicken: { src: '/images/motion/chicken-900.webp', w: 828, h: 614 },
+const PHOTOS: Record<'beef' | 'chicken', { src: string; depth: string; w: number; h: number }> = {
+  beef: { src: '/images/motion/burger-900.webp', depth: '/images/motion/depth/burger.png', w: 854, h: 615 },
+  chicken: { src: '/images/motion/chicken-900.webp', depth: '/images/motion/depth/chicken.png', w: 828, h: 614 },
 };
+
+/*
+  3D depth for a flat photo. A depth map (centre near, rim far; made from the
+  photo's own outline) drives two displacement passes, so when the product
+  tilts its middle shifts further than its edges: you see around it. The
+  timeline/pointer code sets the displacement scales (.food-depth-x/-y) and
+  moves the highlight (.food-shine) as the product turns.
+*/
+function DepthDefs({ id, depth, w, h }: { id: string; depth: string; w: number; h: number }) {
+  return <>
+    <filter id={`depth-${id}`} filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x={-w * .08} y={-h * .08} width={w * 1.16} height={h * 1.16} colorInterpolationFilters="sRGB">
+      <feImage href={depth} x="0" y="0" width={w} height={h} preserveAspectRatio="none" result="depth"/>
+      <feDisplacementMap className="food-depth-x" in="SourceGraphic" in2="depth" scale="0" xChannelSelector="R" yChannelSelector="B" result="shiftX"/>
+      <feDisplacementMap className="food-depth-y" in="shiftX" in2="depth" scale="0" xChannelSelector="B" yChannelSelector="G"/>
+    </filter>
+    {/* Moving key light and soft fall-off at the rim give the photo volume. */}
+    <radialGradient id={`shine-${id}`} className="food-shine" cx=".4" cy=".3" r=".5">
+      <stop offset="0" stopColor="#fff" stopOpacity=".42"/><stop offset=".45" stopColor="#fff" stopOpacity=".1"/><stop offset="1" stopColor="#fff" stopOpacity="0"/>
+    </radialGradient>
+    <radialGradient id={`shade-${id}`} cx=".5" cy=".42" r=".64">
+      <stop offset=".55" stopColor="#000" stopOpacity="0"/><stop offset="1" stopColor="#000" stopOpacity=".38"/>
+    </radialGradient>
+  </>;
+}
+
+function DepthLight({ id, w, h }: { id: string; w: number; h: number }) {
+  return <>
+    {/* Plain alpha layers (no blend modes): cheap to draw while scrolling. */}
+    <rect x="0" y="0" width={w} height={h} fill={`url(#shade-${id})`}/>
+    <rect x="0" y="0" width={w} height={h} fill={`url(#shine-${id})`}/>
+  </>;
+}
 
 /** Rendered size of each product's artwork box (SVG viewBox units, 1024 wide for burgers). */
 export function foodViewBox(kind: FoodKind) {
@@ -111,10 +143,12 @@ export function BittenBurger({ kind }: { kind: 'beef' | 'chicken' }) {
         <image href={photo.src} x="0" y="0" width={box.w} height={box.h}/>
       </mask>
       <filter id={`soft-${id}`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+      <DepthDefs id={id} depth={photo.depth} w={box.w} h={box.h}/>
     </defs>
     <g className="food-body" mask={`url(#bites-${id})`}>
-      <image href={photo.src} x="0" y="0" width={box.w} height={box.h}/>
+      <image href={photo.src} x="0" y="0" width={box.w} height={box.h} filter={`url(#depth-${id})`}/>
       <g mask={`url(#food-${id})`}>
+        <DepthLight id={id} w={box.w} h={box.h}/>
         {/* Depth inside each cut, then a faint crumb-coloured edge. */}
         <g filter={`url(#soft-${id})`} opacity=".55">
           {bites.map(bite => <path key={bite.index} data-bite={bite.index} d={bite.d} transform={at(bite.start)} fill="none" stroke="#1e0e04" strokeWidth="34"/>)}
@@ -178,6 +212,10 @@ export function DrinkableShake() {
       <radialGradient id={`surface-${id}`} cx=".5" cy=".35" r=".7">
         <stop offset="0" stopColor="#f6efdf"/><stop offset="1" stopColor="#dccfb2"/>
       </radialGradient>
+      <DepthDefs id={id} depth="/images/motion/depth/shake.png" w={580} h={900}/>
+      <mask id={`cup-${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="580" height="900" style={{ maskType: 'alpha' }}>
+        <image href={SHAKE_PHOTO} x="0" y="0" width="580" height="900"/>
+      </mask>
     </defs>
     {/* Straw: behind the drink, visible above it and through the empty plastic. */}
     <g className="shake-straw" transform="rotate(10 330 380)">
@@ -185,6 +223,7 @@ export function DrinkableShake() {
       {[0, 1, 2, 3, 4, 5, 6, 7].map(index => <path key={index} d={`M312 ${-66 + index * 112} l34 -26 v20 l-34 26Z`} fill="#1b1b1a" opacity=".9"/>)}
     </g>
     {/* The cream crown is the top of the real photo; it sinks into the cup first. */}
+    <g filter={`url(#depth-${id})`}>
     <g className="shake-cream-group">{photo({ clipPath: `url(#cream-${id})` })}</g>
     <g className="shake-cup">
       <path className="shake-glass" d={outline}/>
@@ -194,6 +233,8 @@ export function DrinkableShake() {
       <ellipse className="shake-surface" cx={surface.cx} cy={SHAKE_LEVEL.full} rx={surface.rx} ry="15" fill={`url(#surface-${id})`} opacity="0"/>
       {photo({ className: 'shake-label', clipPath: `url(#label-${id})` })}
       <ellipse className="shake-rim" cx="298" cy="296" rx="244" ry="20"/>
+      <g className="shake-light" mask={`url(#cup-${id})`}><DepthLight id={id} w={580} h={900}/></g>
+    </g>
     </g>
   </svg>;
 }

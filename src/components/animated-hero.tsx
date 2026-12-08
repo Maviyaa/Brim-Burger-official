@@ -81,6 +81,9 @@ const SIP_LENGTH = .8;
 const CUP_GONE = { at: 8.4, dur: .8 };
 const T = { end: 10 };
 /** Motion runs only where it can be enjoyed comfortably; everything else gets the static composition. */
+/** 3D feel: how far the product turns (deg), how much its depth parallax shifts
+    (SVG units), and the idle float's size (0–1) and speed. */
+const DEPTH = { turn: 20, parallax: 42, idle: .35, idleSpeed: 1.1 };
 const MOTION_QUERY = '(prefers-reduced-motion: no-preference) and (min-height: 500px)';
 
 function headerHeight() {
@@ -186,11 +189,11 @@ export function AnimatedHero() {
           eat.fromTo(travel, { y: stop.y(stop.land) }, { y: stop.y(leave), duration: Math.max(.001, at(leave) - at(stop.land)), immediateRender: index === 0 }, at(stop.land));
           if (index > 0) holds.push([at(stop.land - vh * .04), at(Math.min(leave, stop.land + vh * EAT_FOR))]);
           if (!next) return;
-          // Then flip across to the next stop.
+          // Then tumble across to the next stop (a spin, so it never turns edge-on).
           const flight = Math.max(.001, at(next.land) - at(leave));
           eat.fromTo(travel,
-            { x: stop.x, y: stop.y(leave), scale: stop.s, rotation: stop.r, rotationY: 0 },
-            { x: next.x, y: next.y(next.land), scale: next.s, rotation: next.r, rotationY: 360, duration: flight, ease: 'power2.inOut', immediateRender: false }, at(leave));
+            { x: stop.x, y: stop.y(leave), scale: stop.s, rotation: stop.r },
+            { x: next.x, y: next.y(next.land), scale: next.s, rotation: next.r + 360, duration: flight, ease: 'power2.inOut', immediateRender: false }, at(leave));
           // A little extra air mid-flight.
           eat.fromTo(food, { yPercent: 0 }, { yPercent: -14, duration: flight / 2, ease: 'sine.out', immediateRender: false }, at(leave));
           eat.fromTo(food, { yPercent: -14 }, { yPercent: 0, duration: flight / 2, ease: 'sine.in', immediateRender: false }, at(leave) + flight / 2);
@@ -296,34 +299,76 @@ export function AnimatedHero() {
         gsap.fromTo(q('.journey-ghost'), { opacity: 0, yPercent: 6 }, { opacity: 1, yPercent: 0, duration: .8, ease: 'expo.out' });
       }
 
-      // Pointer depth on its own wrapper, only while the product is in the hero.
-      let detachPointer = () => {};
-      if (finePointer) {
+      // ── 3D: one tilt value turns the product, shifts its depth parallax and
+      //        moves its highlight together. It comes from the pointer (anywhere
+      //        on the page) plus a slow idle float, so it never looks flat.
+      //        Runs only where the browser can render the depth filter (every
+      //        real browser; not DOM-only test environments).
+      let detachDepth = () => {};
+      if (typeof window.SVGFEDisplacementMapElement !== 'undefined') {
         const pointer = q('.journey-pointer')[0] as HTMLElement;
         const type = q('.journey-type')[0] as HTMLElement;
-        gsap.set(pointer, { transformPerspective: 1000 });
+        gsap.set(pointer, { transformPerspective: 900, transformOrigin: '50% 55%' });
         gsap.set(type, { transformPerspective: 1400 });
-        // The big lettering leans the other way, so the burger floats in front of it.
-        const typeX = gsap.quickTo(type, 'rotationX', { duration: 1.1, ease: 'power3' });
-        const typeY = gsap.quickTo(type, 'rotationY', { duration: 1.1, ease: 'power3' });
-        const rotateX = gsap.quickTo(pointer, 'rotationX', { duration: .9, ease: 'power3' });
-        const rotateY = gsap.quickTo(pointer, 'rotationY', { duration: .9, ease: 'power3' });
-        const move = (event: PointerEvent) => {
-          const box = hero.getBoundingClientRect();
-          const weight = 1 - gsap.utils.clamp(0, 1, window.scrollY / (hero.offsetHeight * .4));
-          const nx = (event.clientX - box.left) / box.width - .5, ny = (event.clientY - box.top) / box.height - .5;
-          rotateY(nx * 8 * weight); rotateX(-ny * 5 * weight);
-          typeY(-nx * 14 * weight); typeX(ny * 10 * weight);
+        const depthX = q('.food-depth-x'), depthY = q('.food-depth-y'), shine = q('.food-shine');
+        const depthScale = DEPTH.parallax * (kind === 'shakes' ? .57 : 1);
+        const aim = { x: 0, y: 0 };
+        const setRotateX = gsap.quickSetter(pointer, 'rotationX', 'deg') as (value: number) => void;
+        const setRotateY = gsap.quickSetter(pointer, 'rotationY', 'deg') as (value: number) => void;
+        // Rotation is a cheap, GPU-composited transform. The depth filter and
+        // highlight repaint the artwork, so they only follow the pointer, in coarse
+        // steps. Nothing here runs while the page is scrolling.
+        let lastTurn = '', lastDepth = '';
+        const render = (time: number) => {
+          // While the page scrolls the product is already moving; skip all 3D
+          // writes so scrolling only pays for the journey itself.
+          if (ScrollTrigger.isScrolling()) return;
+          const x = gsap.utils.clamp(-1, 1, aim.x + Math.sin(time * DEPTH.idleSpeed) * DEPTH.idle);
+          const y = gsap.utils.clamp(-1, 1, aim.y + Math.sin(time * DEPTH.idleSpeed * .73 + 1) * DEPTH.idle * .7);
+          const turn = `${x.toFixed(3)},${y.toFixed(3)}`;
+          if (turn !== lastTurn) {
+            lastTurn = turn;
+            setRotateY(x * DEPTH.turn);
+            setRotateX(-y * DEPTH.turn * .65);
+          }
+          const px = Math.round(gsap.utils.clamp(-1, 1, aim.x) * 8) / 8, py = Math.round(gsap.utils.clamp(-1, 1, aim.y) * 8) / 8;
+          const depth = `${px},${py}`;
+          if (depth === lastDepth) return;
+          lastDepth = depth;
+          // The near middle slides further than the rim: parallax against the turn.
+          depthX.forEach(node => node.setAttribute('scale', `${(-px * depthScale).toFixed(1)}`));
+          depthY.forEach(node => node.setAttribute('scale', `${(-py * depthScale * .7).toFixed(1)}`));
+          // The key light stays put while the product turns under it.
+          shine.forEach(node => { node.setAttribute('cx', `${(.42 - px * .22).toFixed(3)}`); node.setAttribute('cy', `${(.3 - py * .18).toFixed(3)}`); });
         };
-        const reset = () => { rotateX(0); rotateY(0); typeX(0); typeY(0); };
-        hero.addEventListener('pointermove', move);
-        hero.addEventListener('pointerleave', reset);
-        detachPointer = () => { hero.removeEventListener('pointermove', move); hero.removeEventListener('pointerleave', reset); };
+        gsap.ticker.add(render);
+        detachDepth = () => gsap.ticker.remove(render);
+        if (finePointer) {
+          const aimX = gsap.quickTo(aim, 'x', { duration: .9, ease: 'power3' });
+          const aimY = gsap.quickTo(aim, 'y', { duration: .9, ease: 'power3' });
+          const typeX = gsap.quickTo(type, 'rotationX', { duration: 1.1, ease: 'power3' });
+          const typeY = gsap.quickTo(type, 'rotationY', { duration: 1.1, ease: 'power3' });
+          const move = (event: PointerEvent) => {
+            const nx = event.clientX / window.innerWidth - .5, ny = event.clientY / window.innerHeight - .5;
+            aimX(nx * 2); aimY(ny * 2);
+            // In the hero, the big lettering leans the other way so the burger floats in front.
+            const weight = 1 - gsap.utils.clamp(0, 1, window.scrollY / (hero.offsetHeight * .4));
+            typeY(-nx * 14 * weight); typeX(ny * 10 * weight);
+          };
+          const reset = () => { aimX(0); aimY(0); typeX(0); typeY(0); };
+          window.addEventListener('pointermove', move, { passive: true });
+          document.documentElement.addEventListener('pointerleave', reset);
+          detachDepth = () => {
+            gsap.ticker.remove(render);
+            window.removeEventListener('pointermove', move);
+            document.documentElement.removeEventListener('pointerleave', reset);
+          };
+        }
       }
 
       return () => {
         ScrollTrigger.removeEventListener('refresh', onRefresh);
-        detachPointer();
+        detachDepth();
         delete element.dataset.journey;
         delete document.documentElement.dataset.burgerCompanion;
       };
@@ -440,4 +485,4 @@ export function AnimatedHero() {
 }
 
 // Exposed for anyone retiming the sequence.
-export const journeyTiming = { BITES_PER_STOP, SIPS_PER_STOP, BITE_AT, BITE_LENGTH, LAND_AT, FLIGHT, EAT_FOR, TILT, LANE, CREAM, SIPS, CUP_GONE } as const;
+export const journeyTiming = { DEPTH, BITES_PER_STOP, SIPS_PER_STOP, BITE_AT, BITE_LENGTH, LAND_AT, FLIGHT, EAT_FOR, TILT, LANE, CREAM, SIPS, CUP_GONE } as const;

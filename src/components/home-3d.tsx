@@ -6,7 +6,6 @@ import './home-3d.css';
 
 /*
   Home-page depth:
-  - content sections tilt up out of the page in perspective as they arrive (scrubbed);
   - bite-break copy swings in on its X axis;
   - [data-tilt] cards lean towards the pointer.
   Bands' landing spots are never transformed, so the travelling burger's
@@ -23,18 +22,9 @@ export function Home3D() {
       const { motion, fine } = context.conditions as Record<string, boolean>;
       if (!motion) return;
 
-      // Sections rise out of the page like a card being lifted.
-      page.querySelectorAll<HTMLElement>('.burger-layer[data-lane]').forEach(layer => {
-        const content = layer.firstElementChild as HTMLElement | null;
-        if (!content || content.querySelector('[style*="sticky"], .sides-stage')) return;
-        gsap.fromTo(content, { rotationX: 9, y: 70, transformPerspective: 1600, transformOrigin: '50% 0%' }, {
-          rotationX: 0, y: 0, ease: 'none',
-          scrollTrigger: { trigger: layer, start: 'top bottom', end: 'top 35%', scrub: .5 },
-        });
-      });
-
       // Band copy swings in on its X axis.
       page.querySelectorAll<HTMLElement>('.bite-break-copy').forEach(copy => {
+        gsap.set(copy, { willChange: 'transform' });
         gsap.fromTo(copy, { rotationX: -38, rotationY: copy.closest('[data-side="left"]') ? -10 : 10, transformPerspective: 900, transformOrigin: '50% 100%' }, {
           rotationX: 0, rotationY: 0, ease: 'none',
           scrollTrigger: { trigger: copy, start: 'top bottom', end: 'center 55%', scrub: .5 },

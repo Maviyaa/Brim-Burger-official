@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useRef, type ReactNode } from 'react';
-import { gsap, useGSAP } from '@/lib/gsap';
 import { PinIcon, Star } from './icons';
 import './bite-break.css';
 
@@ -25,25 +24,8 @@ export function BiteBreak({ side, tone, burger, shake, children }: {
 }) {
   const band = useRef<HTMLElement>(null);
 
-  useGSAP(() => {
-    const element = band.current;
-    if (!element) return;
-    const mm = gsap.matchMedia();
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      // The ticker slides with scroll, alternating direction band to band.
-      const direction = element.dataset.side === 'left' ? 1 : -1;
-      gsap.fromTo(element.querySelector('.bite-break-ticker-track'), { xPercent: direction > 0 ? -25 : 0 }, {
-        xPercent: direction > 0 ? 0 : -25, ease: 'none',
-        scrollTrigger: { trigger: element, start: 'top bottom', end: 'bottom top', scrub: true },
-      });
-      // The big words lean in as the band crosses the screen.
-      gsap.fromTo(element.querySelectorAll('.bite-break-word'), { xPercent: (index: number) => (index ? 6 : -6) }, {
-        xPercent: 0, ease: 'none',
-        scrollTrigger: { trigger: element, start: 'top bottom', end: 'center center', scrub: true },
-      });
-    });
-    return () => mm.revert();
-  }, { scope: band });
+  // The ticker slides with a CSS animation (runs on the compositor, no scroll work).
+
 
   const copy = (data: Copy, kind: 'burger' | 'shake') => <div className="bite-break-copy" data-kind={kind}>
     <span className="bite-break-sticker" aria-hidden="true"><Star/>{data.sticker}</span>

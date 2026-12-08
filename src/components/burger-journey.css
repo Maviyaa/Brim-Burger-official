@@ -80,7 +80,7 @@
 /* ── Food stage  ───────────────────────────────────────────────────────────── */
 .journey-stage{position:absolute;z-index:3;left:50%;top:calc(var(--scene-h) * var(--food-y));width:var(--food-w);aspect-ratio:var(--food-aspect);translate:-50% -50%;pointer-events:none}
 .journey-travel,.journey-pointer,.journey-intro,.journey-swap,.journey-food{position:absolute;inset:0}
-.journey-travel{will-change:transform}
+.journey-travel,.journey-pointer{will-change:transform}
 .journey-food{transform-origin:50% 90%}
 .journey-food-shadow{position:absolute;left:12%;width:76%;top:91%;height:9%;border-radius:50%;background:radial-gradient(closest-side,#000c,transparent);filter:blur(6px);opacity:.8}
 .journey--paper .journey-food-shadow{opacity:.35;top:94%}

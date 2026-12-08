@@ -12,7 +12,9 @@ html[data-burger-companion='shakes'] .bite-break{--slot-w:clamp(130px,15vw,230px
 /* Ticker strip, tilted for a little chaos. */
 .bite-break-ticker{position:relative;z-index:2;margin:52px -4vw 0;padding:12px 0;background:var(--bb-strip);color:var(--bb-strip-ink);transform:rotate(-1.4deg);overflow:hidden}
 .bite-break--left .bite-break-ticker{transform:rotate(1.4deg)}
-.bite-break-ticker-track{display:flex;width:max-content;gap:0;will-change:transform}
+.bite-break-ticker-track{display:flex;width:max-content;gap:0;will-change:transform;animation:bite-ticker 30s linear infinite}
+.bite-break--left .bite-break-ticker-track{animation-direction:reverse}
+@keyframes bite-ticker{to{transform:translateX(-50%)}}
 .bite-break-ticker-track>span{display:inline-flex;align-items:center;gap:14px;padding-right:28px;font-family:var(--font-display);font-size:clamp(18px,1.6vw,26px);letter-spacing:-.02em;white-space:nowrap}
 .bite-break-ticker-track svg{width:.9em;height:.9em}
 
@@ -75,4 +77,4 @@ html:not([data-burger-companion]) .bite-break-slot{visibility:hidden}
   .bite-break--center .bite-break-title{font-size:clamp(64px,21vw,120px)}
   .bite-break--center .bite-break-line{margin-top:clamp(150px,48vw,230px)}
 }
-@media (prefers-reduced-motion:reduce){.bite-break-ticker-track{transform:none!important}:is(.bite-break-button,.bite-break-link){transition:none}}
+@media (prefers-reduced-motion:reduce){.bite-break-ticker-track{animation:none;transform:none!important}:is(.bite-break-button,.bite-break-link){transition:none}}
