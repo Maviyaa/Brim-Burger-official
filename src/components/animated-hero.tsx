@@ -272,7 +272,19 @@ export function AnimatedHero() {
         eatTimeline = eat;
       };
       context.add(buildEat);
-      const onRefresh = () => { if (layout() !== built) context.add(buildEat); };
+      // A rebuild must not happen inside ScrollTrigger's own refresh: a trigger
+      // created mid-refresh never gets its start/end measured, so the whole
+      // journey would read as finished. Rebuild on the next frame, then refresh.
+      let disposed = false, pending = 0;
+      const onRefresh = () => {
+        if (pending || layout() === built) return;
+        pending = requestAnimationFrame(() => {
+          pending = 0;
+          if (disposed || layout() === built) return;
+          context.add(buildEat);
+          ScrollTrigger.refresh();
+        });
+      };
       ScrollTrigger.addEventListener('refresh', onRefresh);
 
       // The menu link stays; only the product (by then crumbs) steps aside for the footer.
@@ -367,6 +379,8 @@ export function AnimatedHero() {
       }
 
       return () => {
+        disposed = true;
+        cancelAnimationFrame(pending);
         ScrollTrigger.removeEventListener('refresh', onRefresh);
         detachDepth();
         delete element.dataset.journey;
