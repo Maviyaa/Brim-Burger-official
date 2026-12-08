@@ -78,15 +78,17 @@ export function foodViewBox(kind: FoodKind) {
   return { x: 0, y: 0, w: 1024, h: Math.round((1024 * photo.h) / photo.w) };
 }
 
-/** A bite: an ellipse with a row of small tooth scallops and slight irregularity. */
-function bitePath(cx: number, cy: number, r: number, seed: number) {
+/** A bite: an ellipse with a row of small tooth scallops and slight irregularity.
+    stretch grows it vertically on taller burgers, so neighbouring bites still
+    meet and never leave a floating sliver of food between them. */
+function bitePath(cx: number, cy: number, r: number, seed: number, stretch = 1) {
   const points = 132, teeth = 22;
   let d = '';
   for (let i = 0; i < points; i++) {
     const t = (Math.PI * 2 * i) / points;
     const tooth = .5 - .5 * Math.cos(teeth * t);
     const radius = r * (1 - .06 * tooth * tooth + .015 * Math.sin(5 * t + seed));
-    d += `${i ? 'L' : 'M'}${(cx + radius * Math.cos(t)).toFixed(1)} ${(cy + radius * 1.12 * Math.sin(t)).toFixed(1)}`;
+    d += `${i ? 'L' : 'M'}${(cx + radius * Math.cos(t)).toFixed(1)} ${(cy + radius * 1.12 * stretch * Math.sin(t)).toFixed(1)}`;
   }
   return `${d}Z`;
 }
@@ -130,7 +132,7 @@ export function BittenBurger({ kind }: { kind: 'beef' | 'chicken' }) {
   const photo = PHOTOS[kind];
   const box = foodViewBox(kind);
   const scaleY = box.h / REF.h;
-  const bites = BITES.map((bite, index) => ({ index, d: bitePath(bite.x, bite.y * scaleY, bite.r, index), start: biteStart(index, box.h) }));
+  const bites = BITES.map((bite, index) => ({ index, d: bitePath(bite.x, bite.y * scaleY, bite.r, index, Math.max(1, scaleY)), start: biteStart(index, box.h) }));
   const at = (start: { x: number; y: number }) => `translate(${start.x.toFixed(1)} ${start.y.toFixed(1)})`;
   return <svg className={`food-svg food-svg--${kind}`} viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} aria-hidden="true" focusable="false">
     <defs>
