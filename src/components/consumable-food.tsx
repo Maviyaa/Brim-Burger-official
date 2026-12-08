@@ -35,7 +35,7 @@ const REF = { w: 1024, h: 850, cx: 512, cy: 425 };
 
 /** The real product photographs (official menu cutouts). */
 const PHOTOS: Record<'beef' | 'chicken', { src: string; depth: string; w: number; h: number }> = {
-  beef: { src: '/images/motion/burger-900.webp', depth: '/images/motion/depth/burger.png', w: 854, h: 615 },
+  beef: { src: '/images/motion/burger-heavy-900.webp', depth: '/images/motion/depth/burger-heavy.png', w: 900, h: 951 },
   chicken: { src: '/images/motion/chicken-900.webp', depth: '/images/motion/depth/chicken.png', w: 828, h: 614 },
 };
 
@@ -242,15 +242,29 @@ export function DrinkableShake() {
 /* ── Build stack: the separate ingredient layers that assemble in the hero ──
    Order is build order (bottom first). Each layer's `top` is its place in the
    finished stack (fraction of the stack box height); heights are at 900px wide. */
-type BuildLayer = { name: string; top: number; height: number; label?: number };
-export const BUILD_STACKS: Record<'beef' | 'chicken', { prefix: string; boxHeight: number; layers: BuildLayer[] }> = {
-  beef: { prefix: '', boxHeight: 800, layers: [
-    { name: 'base', top: .5625, height: 352 }, { name: 'lower-patty', top: .435, height: 220, label: 3 },
-    { name: 'upper-patty', top: .29, height: 229, label: 2 }, { name: 'crown', top: 0, height: 325, label: 1 },
+/*
+  Layer cutouts, stacked bottom to top. y and h are in the burger's 1024-wide
+  viewBox; flip mirrors a layer so repeated patties don't look copy-pasted.
+  The beef stack is composed exactly like burger-heavy-900.webp (four smashed
+  patties), so swapping from the stack to the photo is seamless.
+*/
+type BuildLayer = { name: string; y: number; flip?: boolean; label?: number };
+const LAYER_H: Record<string, number> = {
+  base: 352, 'lower-patty': 220, 'upper-patty': 229, crown: 325,
+  'chicken-base': 401, 'chicken-fillet': 299, 'chicken-cheese': 246, 'chicken-crown': 352,
+};
+export const BUILD_STACKS: Record<'beef' | 'chicken', { prefix: string; layers: BuildLayer[] }> = {
+  beef: { prefix: '', layers: [
+    { name: 'base', y: 682 },
+    { name: 'lower-patty', y: 580, label: 3 },
+    { name: 'upper-patty', y: 464, flip: true },
+    { name: 'lower-patty', y: 348, flip: true, label: 2 },
+    { name: 'upper-patty', y: 232 },
+    { name: 'crown', y: 0, label: 1 },
   ] },
-  chicken: { prefix: 'chicken-', boxHeight: 850, layers: [
-    { name: 'base', top: .4705, height: 401 }, { name: 'fillet', top: .306, height: 299, label: 3 },
-    { name: 'cheese', top: .259, height: 246, label: 2 }, { name: 'crown', top: 0, height: 352, label: 1 },
+  chicken: { prefix: 'chicken-', layers: [
+    { name: 'base', y: 400 }, { name: 'fillet', y: 260, label: 3 },
+    { name: 'cheese', y: 220, label: 2 }, { name: 'crown', y: 0, label: 1 },
   ] },
 };
 
@@ -258,13 +272,13 @@ export const BUILD_STACKS: Record<'beef' | 'chicken', { prefix: string; boxHeigh
 export function BuildStack({ kind }: { kind: 'beef' | 'chicken' }) {
   const stack = BUILD_STACKS[kind];
   const box = foodViewBox(kind);
-  const height = Math.ceil(Math.max(...stack.layers.map(layer => layer.top * stack.boxHeight + layer.height * 1024 / 900)));
-  return <svg className="food-build" viewBox={`0 0 1024 ${height}`} preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"
+  return <svg className="food-build" viewBox={`0 0 1024 ${box.h}`} preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"
     style={{ aspectRatio: `1024 / ${box.h}` }}>
     {stack.layers.map((layer, index) => {
-      const y = layer.top * stack.boxHeight, h = layer.height * 1024 / 900;
-      return <g key={layer.name} className="build-layer" data-layer={index} data-label={layer.label ?? ''} data-cx="512" data-cy={(y + h / 2).toFixed(0)}>
-        <image href={`/images/assembly/${stack.prefix}${layer.name}-900.webp`} x="0" y={y.toFixed(1)} width="1024" height={h.toFixed(1)}/>
+      const h = LAYER_H[stack.prefix + layer.name] * 1024 / 900;
+      return <g key={index} className="build-layer" data-layer={index} data-label={layer.label ?? ''} data-cx="512" data-cy={(layer.y + h / 2).toFixed(0)}>
+        <image href={`/images/assembly/${stack.prefix}${layer.name}-900.webp`} x="0" y={layer.y} width="1024" height={h.toFixed(1)}
+          transform={layer.flip ? 'translate(1024 0) scale(-1 1)' : undefined}/>
       </g>;
     })}
   </svg>;
@@ -278,6 +292,6 @@ export function ConsumableFood({ kind }: { kind: FoodKind }) {
 export function warmFlavour(kind: FoodKind) {
   const files = kind === 'shakes'
     ? [SHAKE_PHOTO]
-    : [PHOTOS[kind].src, ...BUILD_STACKS[kind].layers.map(layer => `/images/assembly/${BUILD_STACKS[kind].prefix}${layer.name}-900.webp`)];
+    : [PHOTOS[kind].src, ...new Set(BUILD_STACKS[kind].layers.map(layer => `/images/assembly/${BUILD_STACKS[kind].prefix}${layer.name}-900.webp`))];
   files.forEach(src => { const image = new window.Image(); image.src = src; });
 }

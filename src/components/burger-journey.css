@@ -13,11 +13,11 @@
   --bar-h:88px;
   --j-ink:#f6f5f0;--j-paper:#0e0e0d;--j-line:#ffffff26;--j-muted:#f6f5f0b8;
   --type-ink:#f6f5f0;
-  --food-aspect:1024/737;--food-w:min(44vw,57svh,700px);--food-y:.53;
+  --food-aspect:1024/1082;--food-w:min(38vw,50svh,600px);--food-y:.53;
   position:relative;background:#f8f8f4;color:var(--j-ink)
 }
 .journey--paper{--j-ink:#171717;--j-paper:#efeee8;--j-line:#17171726;--j-muted:#171717b0;--type-ink:#171717}
-.journey--chicken{--food-aspect:1024/759}
+.journey--chicken{--food-aspect:1024/759;--food-w:min(44vw,57svh,700px)}
 .journey--shakes{--food-aspect:580/1010;--food-w:min(25vw,33svh,350px);--food-y:.5}
 
 .journey-pin{position:relative;isolation:isolate}
@@ -165,7 +165,8 @@
 
 /* ── Tablet ───────────────────────────────────────────────────────────────── */
 @media (max-width:1100px){
-  .journey{--food-w:min(54vw,56svh,640px)}
+  .journey{--food-w:min(46vw,48svh,560px)}
+  .journey--chicken{--food-w:min(54vw,56svh,640px)}
   .journey--shakes{--food-w:min(30vw,32svh)}
   .journey-copy{width:min(290px,36vw)}
   .journey-cta-inner{width:112px;height:112px;padding:16px}
@@ -176,7 +177,8 @@
 
 /* ── Phone composition: lettering top, food centre, copy and choices below ─ */
 @media (max-width:760px){
-  .journey{--bar-h:76px;--food-w:min(80vw,38svh,440px);--food-y:.43}
+  .journey{--bar-h:76px;--food-w:min(70vw,33svh,390px);--food-y:.43}
+  .journey--chicken{--food-w:min(80vw,38svh,440px)}
   .journey--shakes{--food-w:min(40vw,27svh);--food-y:.42}
   .journey-type{top:clamp(44px,7svh,64px)}
   .journey-topline{top:6px;font-size:.75rem}

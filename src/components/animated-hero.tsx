@@ -27,12 +27,12 @@ import './burger-journey.css';
 const scenes = [
   {
     id: 'beef', label: 'Beef burgers', short: 'Burgers', thumb: 'burger', theme: 'dark', ghost: 'BRIM.',
-    words: ['BIG.', 'JUICY.', 'BRIM.'], description: 'Double cheese. Signature sauce. A proper handful.',
+    words: ['BIG.', 'JUICY.', 'BRIM.'], description: 'Four smashed patties. Four slices of cheese. A proper handful.',
     cta: 'Meet the burgers', category: 'beef-burgers', menuId: 'brim-burger', product: 'The BRIM Burger',
     kicker: 'The original', landing: ['THE BRIM', 'BURGER.'], landingCta: 'See the beef burgers',
     instruction: ['Scroll.', 'Bite.', 'Repeat.'], finish: ['ALL', 'GONE.'],
     pops: ['CHOMP!', 'NOM!', 'MUNCH!', 'CHOMP!', 'NOM NOM!', 'GULP!', 'GONE!'],
-    ingredients: ['Seeded brioche', 'Double cheese', 'Smashed beef'],
+    ingredients: ['Seeded brioche', 'Quad cheese', '4× smashed beef'],
   },
   {
     id: 'chicken', label: 'Crispy chicken', short: 'Chicken', thumb: 'chicken', theme: 'dark', ghost: 'CRUNCH',
@@ -88,7 +88,7 @@ const T = { end: 10 };
 const DEPTH = { turn: 20, parallax: 42, idle: .35, idleSpeed: 1.1 };
 /** The build: how long (in viewport heights of scroll) the hero holds while the
     product is assembled layer by layer, before it sets off down the page. */
-const BUILD = { wide: 1.3, compact: 1 };
+const BUILD = { wide: 1.6, compact: 1.25 };
 const MOTION_QUERY = '(prefers-reduced-motion: no-preference) and (min-height: 500px)';
 
 function headerHeight() {
@@ -249,8 +249,10 @@ export function AnimatedHero() {
           q('.build-layer').forEach((layer, index, all) => {
             const lands = b0 + span * (.14 + index * (.6 / Math.max(1, all.length - 1)));
             const fall = span * .09;
-            eat.fromTo(layer, { y: -1150 - index * 90, rotation: index % 2 ? 5 : -5, opacity: 0 },
-              { y: 0, rotation: 0, opacity: 1, duration: fall, ease: 'power3.in', svgOrigin: `${layer.dataset.cx} ${layer.dataset.cy}` }, lands - fall);
+            // Pure translation (no rotation/origin): an SVG origin change makes GSAP
+            // keep a compensating offset, and the landed stack ends up crooked.
+            eat.fromTo(layer, { x: index % 2 ? 60 : -60, y: -1150 - index * 90, opacity: 0 },
+              { x: 0, y: 0, opacity: 1, duration: fall, ease: 'power3.in' }, lands - fall);
             landSquash(lands);
             if (layer.dataset.label) showLabel(Number(layer.dataset.label), lands);
           });

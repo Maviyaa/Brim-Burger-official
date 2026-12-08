@@ -28,7 +28,7 @@ export default function Home() {
 
     <BurgerLayer name="pickle">
       <BiteBreak side="right" tone="paper"
-        burger={{ title: ['KEEP', 'GOING.'], line: 'Smashed beef, double cheese, no slowing down.', sticker: 'BITE 3 / 7' }}
+        burger={{ title: ['KEEP', 'GOING.'], line: 'Four smashed patties, quad cheese, no slowing down.', sticker: 'BITE 3 / 7' }}
         shake={{ title: ['KEEP', 'SIPPING.'], line: 'Three quarters, then half. Steady now.', sticker: 'SIP 3 / 7' }}/>
     </BurgerLayer>
 

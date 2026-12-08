@@ -2,11 +2,12 @@
    the travelling burger. Tones: yellow, ink, tomato. Sides: left, right, center. */
 .bite-break{
   --bb-bg:#f6f5f0;--bb-ink:#0e0e0d;--bb-strip:#0e0e0d;--bb-strip-ink:#f6f5f0;--extrude:#b9b9b2;--extrude-far:#8d8d86;
-  --slot-w:clamp(240px,33vw,500px);--slot-aspect:1024/737;
+  --slot-w:clamp(220px,28vw,430px);--slot-aspect:1024/1082;
   position:relative;overflow:hidden;background:var(--bb-bg);color:var(--bb-ink);isolation:isolate
 }
 .bite-break--ink{--bb-bg:#0e0e0d;--bb-ink:#f6f5f0;--bb-strip:#f6f5f0;--bb-strip-ink:#0e0e0d;--extrude:#3c3c39;--extrude-far:#1c1c1a}
 .bite-break--paper{--bb-bg:#f6f5f0;--bb-ink:#0e0e0d;--bb-strip:#0e0e0d;--bb-strip-ink:#f6f5f0;--extrude:#b9b9b2;--extrude-far:#8d8d86}
+html[data-burger-companion='chicken'] .bite-break{--slot-w:clamp(240px,33vw,500px);--slot-aspect:1024/759}
 html[data-burger-companion='shakes'] .bite-break{--slot-w:clamp(130px,15vw,230px);--slot-aspect:580/1010}
 
 /* Ticker strip, tilted for a little chaos. */
@@ -65,7 +66,8 @@ html:not([data-burger-companion]) .bite-break-slot{visibility:hidden}
 :is(.bite-break-button,.bite-break-link):active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--bb-ink)}
 
 @media (max-width:760px){
-  .bite-break{--slot-w:min(66vw,300px)}
+  .bite-break{--slot-w:min(58vw,262px)}
+  html[data-burger-companion='chicken'] .bite-break{--slot-w:min(66vw,300px)}
   html[data-burger-companion='shakes'] .bite-break{--slot-w:min(34vw,150px)}
   .bite-break-inner{grid-template-columns:minmax(0,1fr);gap:28px;min-height:0;padding:56px 22px 64px}
   .bite-break--left .bite-break-copy{order:0}

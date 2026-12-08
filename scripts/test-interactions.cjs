@@ -315,7 +315,7 @@ try {
     for(const [name,ingredients] of [
       ['Crispy chicken',['Seeded brioche','Monterey Jack','Crispy chicken']],
       ['Shakes',['Whipped cream','Cookie pieces','Vanilla shake']],
-      ['Beef burgers',['Seeded brioche','Double cheese','Smashed beef']],
+      ['Beef burgers',['Seeded brioche','Quad cheese','4× smashed beef']],
     ]){
       fireEvent.click(view.getByRole('button',{name}));
       assert.deepEqual([...view.container.querySelectorAll('.journey-label>span')].map(el=>el.textContent),ingredients);
@@ -605,7 +605,7 @@ try {
 
   test('All three products render every food layer and three ingredient callouts', () => {
     const view=renderComponent(AnimatedHero);
-    for(const [name,count] of [['Beef burgers',6],['Crispy chicken',6],['Shakes',5]]){
+    for(const [name,count] of [['Beef burgers',8],['Crispy chicken',6],['Shakes',5]]){
       fireEvent.click(view.getByRole('button',{name}));
       const images=view.container.querySelectorAll('.journey-stage image');
       assert.equal(images.length,count);
