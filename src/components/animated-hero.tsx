@@ -5,13 +5,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap';
 import { menuItems } from '@/data/menu';
 import { PinIcon } from './icons';
-import { BITES, biteStart, ConsumableFood, foodViewBox, SHAKE_LEVEL, shakeSurface, warmFlavour, type FoodKind } from './consumable-food';
+import { BITES, biteStart, BuildStack, ConsumableFood, foodViewBox, SHAKE_LEVEL, shakeSurface, warmFlavour, type FoodKind } from './consumable-food';
 import { FoodImage } from './food-image';
 import './burger-journey.css';
 
 /*
   SCROLL TO FINISH IT — across the whole home page
-  The hero product is the one that travels, and it is always on screen. The page
+  First the hero holds (BUILD) while the product is built: burger layers drop
+  in bottom-first, or the shake cup fills and its cream and straw go on.
+  Then the hero product is the one that travels, and it is always on screen. The page
   is a burger stack (burger-layer.tsx); the product flips from stop to stop:
   into each "bite break" band (.bite-break-slot), where it rides with the band,
   and into each section's side lane ([data-lane]), where it holds while the
@@ -84,6 +86,9 @@ const T = { end: 10 };
 /** 3D feel: how far the product turns (deg), how much its depth parallax shifts
     (SVG units), and the idle float's size (0–1) and speed. */
 const DEPTH = { turn: 20, parallax: 42, idle: .35, idleSpeed: 1.1 };
+/** The build: how long (in viewport heights of scroll) the hero holds while the
+    product is assembled layer by layer, before it sets off down the page. */
+const BUILD = { wide: 1.3, compact: 1 };
 const MOTION_QUERY = '(prefers-reduced-motion: no-preference) and (min-height: 500px)';
 
 function headerHeight() {
@@ -127,12 +132,18 @@ export function AnimatedHero() {
       const travel = q('.journey-travel')[0] as HTMLElement;
       const food = q('.journey-food')[0] as HTMLElement;
       // Rebuilds (flavour change, breakpoint change) start from clean elements.
-      gsap.set(q('.journey-type, .journey-copy, .journey-stage, .journey-travel, .journey-food, .journey-food-shadow, .journey-label, .journey-pop, .journey-companion'), { clearProps: 'all' });
+      gsap.set(q('.journey-type, .journey-copy, .journey-stage, .journey-travel, .journey-food, .journey-food-shadow, .journey-label, .journey-pop, .journey-pop--built, .journey-companion'), { clearProps: 'all' });
       gsap.set(travel, { transformOrigin: '50% 50%' });
       gsap.set(food, { transformOrigin: '50% 90%' });
 
       // Resolve outside the component scope: useGSAP scopes selector strings.
       const footer = document.getElementById('site-footer');
+      // The hero holds still while the product is built, then the page moves on.
+      const buildPin = ScrollTrigger.create({
+        id: 'journey-build', trigger: hero, pin: true, anticipatePin: 1,
+        start: () => `top ${headerHeight()}px`,
+        end: () => `+=${Math.round(window.innerHeight * (wide ? BUILD.wide : BUILD.compact))}`,
+      });
       const slots = () => Array.from(document.querySelectorAll<HTMLElement>('.bite-break-slot'));
       // The page timeline maps band positions to time, so it is rebuilt whenever
       // a refresh finds the layout has moved (late fonts, sticky scenes, resizes).
@@ -157,7 +168,8 @@ export function AnimatedHero() {
         const homeX = home.left + home.width / 2, homeY = home.top + home.height / 2;
         const narrow = !wide;
         type Stop = { x: number; s: number; r: number; land: number; leaveBy: number; y: (px: number) => number };
-        const stops: Stop[] = [{ x: 0, s: 1, r: TILT[0], land: 0, leaveBy: Infinity, y: px => -px }];
+        const pinEnd = buildPin.end;
+        const stops: Stop[] = [{ x: 0, s: 1, r: TILT[0], land: pinEnd, leaveBy: Infinity, y: px => pinEnd - px }];
         Array.from(document.querySelectorAll<HTMLElement>('.bite-break-slot, [data-lane]')).forEach((node, index) => {
           const box = node.getBoundingClientRect();
           const top = box.top + window.scrollY;
@@ -208,10 +220,45 @@ export function AnimatedHero() {
         const sipTimes = schedule(SIPS_PER_STOP, [1, 2.5, 3.8, 5.1, 6.4, 7.5, 8.4]);
 
         // The hero hands the product over as it leaves.
-        const heroOut = at(startPx + element.offsetHeight * .8);
-        eat.fromTo(q('.journey-type'), { yPercent: 0, scale: 1 }, { yPercent: 18, scale: .9, duration: heroOut }, 0);
-        eat.fromTo(q('.journey-label'), { autoAlpha: 1 }, { autoAlpha: 0, duration: Math.min(.3, heroOut * .3) }, 0);
-        eat.fromTo(q('.journey-food-shadow'), { opacity: .8 }, { opacity: 0, duration: heroOut * .5 }, heroOut * .2);
+        const b0 = at(startPx), b1 = at(pinEnd), span = Math.max(.01, b1 - b0);
+        const heroOut = Math.max(b1 + .05, at(pinEnd + (hero.offsetHeight) * .8));
+        eat.fromTo(q('.journey-type'), { yPercent: 0, scale: 1 }, { yPercent: 18, scale: .9, duration: heroOut - b1 }, b1);
+        eat.fromTo(q('.journey-food-shadow'), { opacity: .8 }, { opacity: 0, duration: (heroOut - b1) * .5, immediateRender: false }, b1 + (heroOut - b1) * .2);
+
+        // ── The build (hero pinned): the product is assembled layer by layer. ──
+        const labels = q('.journey-label');
+        gsap.set(labels, { autoAlpha: 0 });
+        const showLabel = (index: number, time: number) => {
+          const label = labels[index - 1];
+          if (!label) return;
+          eat.fromTo(label, { autoAlpha: 0, x: index === 1 ? 24 : -24 }, { autoAlpha: 1, x: 0, duration: span * .05, ease: 'power2.out', immediateRender: false }, time);
+          eat.fromTo(label, { autoAlpha: 1 }, { autoAlpha: 0, duration: span * .05, immediateRender: false }, b0 + span * .9);
+        };
+        eat.fromTo(q('.journey-food-shadow'), { opacity: 0, scaleX: .5 }, { opacity: .8, scaleX: 1, duration: span * .7 }, b0 + span * .08);
+        const landSquash = (time: number) => {
+          eat.fromTo(food, { scaleY: 1, scaleX: 1 }, { scaleY: .95, scaleX: 1.03, duration: span * .03, ease: 'power1.out', immediateRender: false }, time);
+          eat.fromTo(food, { scaleY: .95, scaleX: 1.03 }, { scaleY: 1, scaleX: 1, duration: span * .05, ease: 'back.out(3)', immediateRender: false }, time + span * .03);
+        };
+        const builtPop = q('.journey-pop--built')[0];
+        if (builtPop) {
+          eat.fromTo(builtPop, { autoAlpha: 0, scale: .2, rotation: -30 }, { autoAlpha: 1, scale: 1, rotation: -6, duration: span * .04, ease: 'back.out(3)' }, b0 + span * .85);
+          eat.fromTo(builtPop, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: 1.3, duration: span * .05, immediateRender: false }, b0 + span * .97);
+        }
+        if (kind !== 'shakes') {
+          // Each ingredient drops in from above, bottom bun first, and lands with a squash.
+          q('.build-layer').forEach((layer, index, all) => {
+            const lands = b0 + span * (.14 + index * (.6 / Math.max(1, all.length - 1)));
+            const fall = span * .09;
+            eat.fromTo(layer, { y: -1150 - index * 90, rotation: index % 2 ? 5 : -5, opacity: 0 },
+              { y: 0, rotation: 0, opacity: 1, duration: fall, ease: 'power3.in', svgOrigin: `${layer.dataset.cx} ${layer.dataset.cy}` }, lands - fall);
+            landSquash(lands);
+            if (layer.dataset.label) showLabel(Number(layer.dataset.label), lands);
+          });
+          // Finished: the assembled stack becomes the real product photo.
+          // A near-instant swap under the BUILT! burst, so the two never ghost.
+          eat.fromTo(q('.food-svg'), { opacity: 0 }, { opacity: 1, duration: span * .012 }, b0 + span * .88);
+          eat.fromTo(q('.food-build'), { opacity: 1 }, { opacity: 0, duration: span * .012, immediateRender: false }, b0 + span * .885);
+        }
 
         if (kind !== 'shakes') {
           // Bites: each one moves in from outside the food and stays.
@@ -248,8 +295,17 @@ export function AnimatedHero() {
             surface?.setAttribute('rx', `${top.rx}`);
             surface?.setAttribute('opacity', `${gsap.utils.clamp(0, 1, (level.f - .04) / .06) * gsap.utils.clamp(0, 1, (1 - level.f) / .05)}`);
           };
+          // The build: the empty cup fills, the cream crown and crumble drop on, the straw goes in.
+          level.f = 1;
           apply();
-          eat.fromTo(q('.shake-cream-group'), { y: 0, scaleY: 1, opacity: 1 }, { y: 230, scaleY: .5, opacity: 0, duration: CREAM.dur, ease: 'power2.in', transformOrigin: '50% 100%' }, sipTimes[0] - CREAM.dur / 2);
+          eat.fromTo(level, { f: 1 }, { f: 0, duration: span * .42, ease: 'power1.inOut', onUpdate: apply }, b0 + span * .1);
+          showLabel(3, b0 + span * .5);
+          eat.fromTo(q('.shake-cream-group'), { y: -420, opacity: 0 }, { y: 0, opacity: 1, duration: span * .16, ease: 'back.out(1.3)' }, b0 + span * .54);
+          landSquash(b0 + span * .7);
+          showLabel(1, b0 + span * .7);
+          showLabel(2, b0 + span * .74);
+          eat.fromTo(q('.shake-straw'), { y: -600, opacity: 0 }, { y: 0, opacity: 1, duration: span * .1, ease: 'power3.out' }, b0 + span * .74);
+          eat.fromTo(q('.shake-cream-group'), { y: 0, scaleY: 1, opacity: 1 }, { y: 230, scaleY: .5, opacity: 0, duration: CREAM.dur, ease: 'power2.in', transformOrigin: '50% 100%', immediateRender: false }, sipTimes[0] - CREAM.dur / 2);
           let from = 0;
           SIPS.forEach((sip, index) => {
             eat.fromTo(level, { f: from }, { f: sip.to, duration: SIP_LENGTH, ease: 'power1.inOut', onUpdate: apply, immediateRender: false }, sipTimes[index + 1]);
@@ -482,13 +538,14 @@ export function AnimatedHero() {
                   <div className="journey-food">
                     <span className="journey-food-shadow" aria-hidden="true"/>
                     <ConsumableFood kind={kind} key={kind}/>
+                    {kind !== 'shakes' && <BuildStack kind={kind} key={`build-${kind}`}/>}
                     <div className="journey-labels" aria-hidden="true">{scene.ingredients.map((ingredient, index) =>
                       <span key={ingredient} className={`journey-label journey-label--${index + 1}`}><span>{ingredient}</span><i/></span>
                     )}</div>
                   </div>
                   <div className="journey-pops" aria-hidden="true">{scene.pops.map((word, index) =>
                     <span key={index} className={`journey-pop journey-pop--${index}`}><b>{word}</b></span>
-                  )}</div>
+                  )}<span className="journey-pop--built"><b>{kind === 'shakes' ? 'READY!' : 'BUILT!'}</b></span></div>
                 </div>
               </div>
             </div>
@@ -499,4 +556,4 @@ export function AnimatedHero() {
 }
 
 // Exposed for anyone retiming the sequence.
-export const journeyTiming = { DEPTH, BITES_PER_STOP, SIPS_PER_STOP, BITE_AT, BITE_LENGTH, LAND_AT, FLIGHT, EAT_FOR, TILT, LANE, CREAM, SIPS, CUP_GONE } as const;
+export const journeyTiming = { BUILD, DEPTH, BITES_PER_STOP, SIPS_PER_STOP, BITE_AT, BITE_LENGTH, LAND_AT, FLIGHT, EAT_FOR, TILT, LANE, CREAM, SIPS, CUP_GONE } as const;

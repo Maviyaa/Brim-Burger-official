@@ -605,7 +605,7 @@ try {
 
   test('All three products render every food layer and three ingredient callouts', () => {
     const view=renderComponent(AnimatedHero);
-    for(const [name,count] of [['Beef burgers',2],['Crispy chicken',2],['Shakes',5]]){
+    for(const [name,count] of [['Beef burgers',6],['Crispy chicken',6],['Shakes',5]]){
       fireEvent.click(view.getByRole('button',{name}));
       const images=view.container.querySelectorAll('.journey-stage image');
       assert.equal(images.length,count);

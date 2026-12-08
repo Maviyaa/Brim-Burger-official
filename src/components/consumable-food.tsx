@@ -239,6 +239,37 @@ export function DrinkableShake() {
   </svg>;
 }
 
+/* ── Build stack: the separate ingredient layers that assemble in the hero ──
+   Order is build order (bottom first). Each layer's `top` is its place in the
+   finished stack (fraction of the stack box height); heights are at 900px wide. */
+type BuildLayer = { name: string; top: number; height: number; label?: number };
+export const BUILD_STACKS: Record<'beef' | 'chicken', { prefix: string; boxHeight: number; layers: BuildLayer[] }> = {
+  beef: { prefix: '', boxHeight: 800, layers: [
+    { name: 'base', top: .5625, height: 352 }, { name: 'lower-patty', top: .435, height: 220, label: 3 },
+    { name: 'upper-patty', top: .29, height: 229, label: 2 }, { name: 'crown', top: 0, height: 325, label: 1 },
+  ] },
+  chicken: { prefix: 'chicken-', boxHeight: 850, layers: [
+    { name: 'base', top: .4705, height: 401 }, { name: 'fillet', top: .306, height: 299, label: 3 },
+    { name: 'cheese', top: .259, height: 246, label: 2 }, { name: 'crown', top: 0, height: 352, label: 1 },
+  ] },
+};
+
+/** The burger as separate layers, fitted to the same box as the real photo. */
+export function BuildStack({ kind }: { kind: 'beef' | 'chicken' }) {
+  const stack = BUILD_STACKS[kind];
+  const box = foodViewBox(kind);
+  const height = Math.ceil(Math.max(...stack.layers.map(layer => layer.top * stack.boxHeight + layer.height * 1024 / 900)));
+  return <svg className="food-build" viewBox={`0 0 1024 ${height}`} preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"
+    style={{ aspectRatio: `1024 / ${box.h}` }}>
+    {stack.layers.map((layer, index) => {
+      const y = layer.top * stack.boxHeight, h = layer.height * 1024 / 900;
+      return <g key={layer.name} className="build-layer" data-layer={index} data-label={layer.label ?? ''} data-cx="512" data-cy={(y + h / 2).toFixed(0)}>
+        <image href={`/images/assembly/${stack.prefix}${layer.name}-900.webp`} x="0" y={y.toFixed(1)} width="1024" height={h.toFixed(1)}/>
+      </g>;
+    })}
+  </svg>;
+}
+
 export function ConsumableFood({ kind }: { kind: FoodKind }) {
   return kind === 'shakes' ? <DrinkableShake/> : <BittenBurger kind={kind}/>;
 }
@@ -247,6 +278,6 @@ export function ConsumableFood({ kind }: { kind: FoodKind }) {
 export function warmFlavour(kind: FoodKind) {
   const files = kind === 'shakes'
     ? [SHAKE_PHOTO]
-    : [PHOTOS[kind].src];
+    : [PHOTOS[kind].src, ...BUILD_STACKS[kind].layers.map(layer => `/images/assembly/${BUILD_STACKS[kind].prefix}${layer.name}-900.webp`)];
   files.forEach(src => { const image = new window.Image(); image.src = src; });
 }
