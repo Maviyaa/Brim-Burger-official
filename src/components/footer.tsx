@@ -5,6 +5,7 @@ import styles from './footer.module.css';
 const siteLinks = [
   { href: '/', label: 'Home' },
   { href: '/menu/', label: 'Menu' },
+  { href: '/locations/', label: 'Locations' },
   { href: '/franchising/', label: 'Franchising' },
   { href: '/contact/', label: 'Contact' },
 ];
@@ -51,11 +52,13 @@ export function Footer() {
               <h2 id="footer-menu-heading" className={styles.groupHeading}>Explore Menu</h2>
               <ul>{menuLinks.map(({ category, label }) => (
                 <li key={category}><a href={`/menu/?category=${category}#menu-browse`}>{label}</a></li>
-              ))}</ul>
+              ))}<li><Link href="/big-bite/" prefetch={false}>The Big Bite</Link></li></ul>
             </nav>
             <nav aria-labelledby="footer-useful-heading">
               <h2 id="footer-useful-heading" className={styles.groupHeading}>Useful Links</h2>
               <ul>
+                <li><a href="https://www.instagram.com/brimburgers/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+                <li><a href="https://www.facebook.com/BRIMBurgers" target="_blank" rel="noopener noreferrer">Facebook</a></li>
                 <li><a href="https://www.brimburgers.com/terms/" target="_blank" rel="noopener noreferrer">Terms and Conditions</a></li>
                 <li><a href="https://www.brimburgers.com/privacy/" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
               </ul>

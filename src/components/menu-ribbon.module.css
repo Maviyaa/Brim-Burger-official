@@ -1,0 +1,33 @@
+.ribbon {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--paper);
+  margin: -1.25vw -5px 0;
+  transform: rotate(-1.1deg);
+  transform-origin: center;
+  border-block: 2px solid var(--ink);
+}
+.ribbon::before { content: ''; position: absolute; inset: 0; background: url('/images/campaign/grain.svg'); opacity: .1; }
+.track, .group { width: max-content; display: flex; align-items: center; }
+.track { animation: roll 52s linear infinite; }
+.group { gap: clamp(42px, 4.8vw, 92px); padding-inline: clamp(21px, 2.4vw, 46px); justify-content: space-around; min-width: 100vw; }
+.group a { display: flex; align-items: center; justify-content: center; gap: .55em; padding-block: .63em; font: 400 clamp(22px, 2.05vw, 40px)/1.1 var(--font-poster); letter-spacing: .009em; text-transform: uppercase; }
+.group a svg { width: 1.27em; height: 1.27em; transform: rotate(-11deg); }
+.group a:nth-child(even) svg { transform: rotate(9deg); }
+.group a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.ribbon:is(:hover,:focus-within) .track { animation-play-state: paused; }
+@keyframes roll { to { transform: translateX(calc(-100% / 3)); } }
+.ribbon:has(:focus-visible) { overflow: auto; scrollbar-width: none; }
+.ribbon:has(:focus-visible) .track { animation: none; }
+.ribbon:has(:focus-visible) [aria-hidden="true"].group { display: none; }
+@media (max-width: 760px) {
+  .ribbon { margin-top: -9px; transform: rotate(-1.8deg); }
+  .group a { font-size: 20px; padding-block: .74em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ribbon { overflow-x: auto; scrollbar-width: thin; }
+  .track { animation: none; }
+  .group[aria-hidden="true"] { display: none; }
+}

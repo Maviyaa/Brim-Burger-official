@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Location } from '@/data/locations';
 import { FoodImage } from './food-image';
-import { PinIcon } from './icons';
+import { BagIcon, PinIcon } from './icons';
+import { OrderButton } from './order-button';
 import styles from './location-cards.module.css';
 
 const shortName = (location: Location) => location.name.replace(/^Brim /, '');
@@ -27,6 +28,9 @@ export function SelectedLocationCard({ location }: { location: Location }) {
       {!open && <span className={styles.soon}>Coming soon</span>}
       <div className={styles.previewCaption}><h2>{name}</h2><p>{location.neighborhood} · {location.city}</p></div>
     </div>
+    {open && <OrderButton branchId={location.id} className={styles.order} aria-label={`Order from BRIM ${name}`}>
+      <BagIcon /> Order now
+    </OrderButton>}
     <div className={styles.previewActions}>
       <button type="button" onClick={showDetails}>See branch details</button>
       {open ? <a href={location.directionsUrl} target="_blank" rel="noopener noreferrer" aria-label={`Get directions to ${name} on Google Maps`}>Maps<PinIcon /></a> : <span>On the way</span>}

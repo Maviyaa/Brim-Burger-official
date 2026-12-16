@@ -11,17 +11,18 @@
   --gutter:clamp(22px,4.7vw,80px);
   --scene-h:clamp(560px,calc(100svh - var(--header-height)),1100px);
   --bar-h:88px;
-  --j-ink:#f6f5f0;--j-paper:#0e0e0d;--j-line:#ffffff26;--j-muted:#f6f5f0b8;
-  --type-ink:#f6f5f0;
+  --j-ink:#fff;--j-paper:#000;--j-line:#ffffff26;--j-muted:#ffffffc2;
+  --type-ink:#fff;
   --food-aspect:1024/1082;--food-w:min(38vw,50svh,600px);--food-y:.53;
-  position:relative;background:#f8f8f4;color:var(--j-ink)
+  position:relative;background:var(--j-paper);color:var(--j-ink)
 }
-.journey--paper{--j-ink:#171717;--j-paper:#efeee8;--j-line:#17171726;--j-muted:#171717b0;--type-ink:#171717}
+.journey--paper{--j-ink:#000;--j-paper:#fff;--j-line:#00000026;--j-muted:#000000b0;--type-ink:#000}
 .journey--chicken{--food-aspect:1024/759;--food-w:min(44vw,57svh,700px)}
 .journey--shakes{--food-aspect:580/1010;--food-w:min(25vw,33svh,350px);--food-y:.5}
 
 .journey-pin{position:relative;isolation:isolate}
 .journey-scene{position:relative;z-index:1;height:var(--scene-h);overflow:hidden;background:var(--j-paper);color:var(--j-ink)}
+.journey-scene :focus-visible{outline-color:var(--j-ink)}
 .journey-scene-inner{position:absolute;inset:0}
 .journey-grain{position:absolute;inset:0;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.2' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
 /* A soft studio pool of light behind the food; quieter than the lettering. */
@@ -61,9 +62,9 @@
 
 .journey-bar{position:absolute;z-index:5;left:var(--gutter);right:var(--gutter);bottom:0;height:var(--bar-h);display:flex;align-items:stretch;justify-content:space-between;gap:24px;border-top:1px solid var(--j-line)}
 .journey-flavours{display:flex;gap:30px}
-.journey-flavours button{position:relative;display:flex;align-items:center;gap:11px;min-width:120px;padding:0;border:0;background:none;color:inherit;font-size:.875rem;opacity:.55;transition:opacity .25s}
+.journey-flavours button{position:relative;display:flex;align-items:center;gap:11px;min-width:120px;padding:0;border:0;background:none;color:inherit;font-size:.875rem;opacity:.68;transition:opacity .25s}
 .journey-flavours button::after{content:'';position:absolute;left:0;right:0;top:-1px;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.16,1,.3,1)}
-.journey-flavours button:hover,.journey-flavours button.selected{opacity:1}
+.journey-flavours button:is(:hover,:focus-visible,.selected){opacity:1}
 .journey-flavours button.selected::after{transform:scaleX(1)}
 .journey-thumb{position:relative;width:48px;height:48px;flex-shrink:0}
 .journey-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:rotate(-6deg) scale(.92);transition:transform .5s cubic-bezier(.16,1,.3,1);filter:drop-shadow(0 4px 3px #0003)}
@@ -87,9 +88,9 @@
 .food-svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 12px rgb(0 0 0 / .28))}
 .journey--paper .food-svg{filter:drop-shadow(0 10px 14px rgb(0 0 0 / .12))}
 /* The drawn clear cup: reads as empty plastic once the drink drops below. */
-.shake-glass{fill:#ffffff33;stroke:#7d7d76;stroke-opacity:.9;stroke-width:5}
+.shake-glass{fill:#ffffff33;stroke:#808080;stroke-opacity:.9;stroke-width:5}
 .shake-residue{opacity:1}
-.shake-rim{fill:none;stroke:#7d7d76;stroke-opacity:.9;stroke-width:5}
+.shake-rim{fill:none;stroke:#808080;stroke-opacity:.9;stroke-width:5}
 
 /* Ingredient call-outs on the whole product; they step aside for the first bite. */
 .journey-labels{position:absolute;inset:0;z-index:6;pointer-events:none;display:none}
@@ -106,13 +107,13 @@
 .journey--shakes .journey-label--1{right:86%;top:14%}.journey--shakes .journey-label--2{left:72%;top:6%}.journey--shakes .journey-label--3{left:92%;top:62%}
 
 /* ── Finish card ──────────────────────────────────────────────────────────── */
-.journey-finish{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:40px;padding:clamp(56px,7vw,110px) var(--gutter);background:#f8f8f4;color:#171717}
+.journey-finish{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:40px;padding:clamp(56px,7vw,110px) var(--gutter);background:#fff;color:#000}
 .journey-finish-copy{max-width:600px}
-.journey-kicker{font-size:.9375rem;font-weight:600;color:#5d5d57}
+.journey-kicker{font-size:.9375rem;font-weight:600;color:#5d5d5d}
 .journey-finish-title{margin-top:14px;font-family:var(--font-display);font-weight:800;font-size:clamp(44px,5.8vw,100px);line-height:.92;letter-spacing:-.05em}
 .journey-finish-line{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
 .journey-finish-line>span{display:block}
-.journey-finish-description{margin-top:22px;max-width:44ch;font-size:1.0625rem;line-height:1.65;color:#55554f}
+.journey-finish-description{margin-top:22px;max-width:44ch;font-size:1.0625rem;line-height:1.65;color:#555}
 .journey-finish-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:30px}
 .journey-finish-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.875rem;font-weight:700;border-bottom:1px solid currentColor;border-bottom-color:color-mix(in srgb,currentColor 30%,transparent)}
 .journey-finish-link:hover{border-bottom-color:currentColor}
@@ -123,11 +124,11 @@
 /* ── Build stack: separate ingredient layers that drop in while the hero holds. */
 .food-build{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:none;pointer-events:none;filter:drop-shadow(0 10px 12px rgb(0 0 0 / .28))}
 .journey[data-journey='on'] .food-build{display:block}
-.journey-pop--built{position:absolute;left:50%;top:-4%;width:46cqw;aspect-ratio:1;display:grid;place-items:center;translate:-50% -50%;visibility:hidden;filter:drop-shadow(.6cqw .9cqw 0 #0e0e0d)}
+.journey-pop--built{position:absolute;left:50%;top:-4%;width:46cqw;aspect-ratio:1;display:grid;place-items:center;translate:-50% -50%;visibility:hidden;filter:drop-shadow(.6cqw .9cqw 0 #000)}
 .journey-pop--built::before,.journey-pop--built::after{content:'';position:absolute;clip-path:polygon(50% 0%,61% 18%,82% 8%,79% 30%,100% 35%,84% 51%,97% 69%,74% 70%,70% 93%,52% 80%,33% 98%,28% 74%,4% 76%,16% 56%,0% 38%,21% 30%,17% 8%,38% 18%)}
-.journey-pop--built::before{inset:0;background:#0e0e0d}
-.journey-pop--built::after{inset:5%;background:#f6f5f0}
-.journey-pop--built b{position:relative;z-index:1;font-family:var(--font-display);font-weight:800;font-size:9cqw;letter-spacing:-.04em;color:#0e0e0d}
+.journey-pop--built::before{inset:0;background:#000}
+.journey-pop--built::after{inset:5%;background:#fff}
+.journey-pop--built b{position:relative;z-index:1;font-family:var(--font-display);font-weight:800;font-size:9cqw;letter-spacing:-.04em;color:#000}
 .journey--shakes .journey-pop--built{width:90cqw;top:-10%}
 .journey--shakes .journey-pop--built b{font-size:18cqw}
 
@@ -136,11 +137,11 @@
 .journey-pops{position:absolute;inset:0;z-index:8;pointer-events:none;display:none}
 .journey[data-journey='on'] .journey-pops{display:block}
 .journey-pop{--star:polygon(50% 0%,61% 18%,82% 8%,79% 30%,100% 35%,84% 51%,97% 69%,74% 70%,70% 93%,52% 80%,33% 98%,28% 74%,4% 76%,16% 56%,0% 38%,21% 30%,17% 8%,38% 18%);
-  position:absolute;width:36cqw;aspect-ratio:1;display:grid;place-items:center;translate:-50% -50%;visibility:hidden;filter:drop-shadow(.6cqw .9cqw 0 #0e0e0d)}
+  position:absolute;width:36cqw;aspect-ratio:1;display:grid;place-items:center;translate:-50% -50%;visibility:hidden;filter:drop-shadow(.6cqw .9cqw 0 #000)}
 .journey-pop::before,.journey-pop::after{content:'';position:absolute;clip-path:var(--star)}
-.journey-pop::before{inset:0;background:#0e0e0d}
-.journey-pop::after{inset:5%;background:#f6f5f0;background-image:radial-gradient(#0e0e0d33 1px,transparent 1.4px);background-size:1.6cqw 1.6cqw}
-.journey-pop b{position:relative;z-index:1;font-family:var(--font-display);font-weight:800;font-size:7.4cqw;line-height:.9;letter-spacing:-.04em;color:#0e0e0d;text-align:center;max-width:78%;text-shadow:.04em .04em 0 #bdbdb6}
+.journey-pop::before{inset:0;background:#000}
+.journey-pop::after{inset:5%;background:#fff;background-image:radial-gradient(#00000033 1px,transparent 1.4px);background-size:1.6cqw 1.6cqw}
+.journey-pop b{position:relative;z-index:1;font-family:var(--font-display);font-weight:800;font-size:7.4cqw;line-height:.9;letter-spacing:-.04em;color:#000;text-align:center;max-width:78%;text-shadow:.04em .04em 0 #bdbdbd}
 /* Where each burst appears around the food (bites start top-right and move left). */
 .journey-pop--0{left:92%;top:8%}.journey-pop--1{left:96%;top:70%}.journey-pop--2{left:70%;top:-6%}
 .journey-pop--3{left:74%;top:86%}.journey-pop--4{left:40%;top:-8%}.journey-pop--5{left:30%;top:92%}.journey-pop--6{left:12%;top:30%}

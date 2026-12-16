@@ -19,9 +19,9 @@
   --feast-gutter: clamp(24px, 5.4vw, 104px);
   width: 100%;
   position: relative;
-  background: #efefea;
-  color: #171717;
-  border-top: 1px solid #17171718;
+  background: #fff;
+  color: #000;
+  border-top: 1px solid #00000018;
   scroll-margin-top: var(--header-height);
 }
 
@@ -99,7 +99,7 @@
   transform: translate(var(--feast-chomp-x), var(--feast-chomp-y))
     rotate(var(--feast-chomp-rotation)) scale(var(--feast-chomp-scale));
 }
-.feast-bite-image { position: relative; filter: drop-shadow(0 32px 22px #30231626); }
+.feast-bite-image { position: relative; filter: drop-shadow(0 32px 22px #00000026); }
 .feast-bite-image > img {
   display: block;
   width: 100%;
@@ -164,21 +164,21 @@
   line-height: 1.2;
   margin-bottom: 9px;
 }
-.feast-caption > span { font-size: 1rem; color: #62625a; }
+.feast-caption > span { font-size: 1rem; color: #5f5f5f; }
 .feast-menu-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 54px;
   padding: 14px 25px;
-  border: 1px solid #171717;
-  color: #171717;
-  background: #efefea;
+  border: 1px solid #000;
+  color: #000;
+  background: #fff;
   font-size: .875rem;
   font-weight: 700;
   transition: background .2s, color .2s;
 }
-.feast-menu-link:hover { color: #fff; background: #171717; }
+.feast-menu-link:hover { color: #fff; background: #000; }
 
 @media (max-width: 900px) and (orientation: portrait) {
   .scroll-feast { --feast-travel: 28vw; }
@@ -192,7 +192,7 @@
   }
   .feast-headline--ending { text-align: right; }
   .feast-product { top: 53%; width: min(96vw, 62svh); }
-  .feast-bite-image { filter: drop-shadow(0 20px 15px #30231626); }
+  .feast-bite-image { filter: drop-shadow(0 20px 15px #00000026); }
   .feast-footer { bottom: 26px; display: block; }
   .feast-caption > p { font-size: 22px; margin-bottom: 5px; }
   .feast-caption > span { font-size: 1rem; }

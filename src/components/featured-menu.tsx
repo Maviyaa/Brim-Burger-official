@@ -33,7 +33,7 @@ export function FeaturedMenu() {
         {highlights.map((highlight, index) => {
           const item = menuItems.find(product => product.id === highlight.id)!;
           return <MenuCardMotion key={item.id} className={`${styles.item} ${styles[highlight.theme]}`} index={index}>
-            <Link href={`/menu/?category=${item.categoryId}`} className={styles.card} aria-label={`Explore ${item.name}`} data-tilt="">
+            <Link href={`/menu/?item=${item.id}`} className={styles.card} aria-label={`Explore ${item.name}`} data-tilt="">
               <p className={styles.category}><Star/>{highlight.category}</p>
               <div className={styles.photo}>
                 <span className={styles.posterWord} aria-hidden="true">{highlight.word}</span>

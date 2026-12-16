@@ -245,14 +245,16 @@ export function AnimatedHero() {
           eat.fromTo(builtPop, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: 1.3, duration: span * .05, immediateRender: false }, b0 + span * .97);
         }
         if (kind !== 'shakes') {
-          // Each ingredient drops in from above, bottom bun first, and lands with a squash.
+          // Show the ingredients from the first frame, then close the gaps as
+          // the visitor scrolls. The final stack still lines up with the photo.
+          eat.fromTo(q('.food-build'), { scale: .64, transformOrigin: '50% 50%' },
+            { scale: 1, duration: span * .76, ease: 'power1.inOut' }, b0);
           q('.build-layer').forEach((layer, index, all) => {
-            const lands = b0 + span * (.14 + index * (.6 / Math.max(1, all.length - 1)));
-            const fall = span * .09;
-            // Pure translation (no rotation/origin): an SVG origin change makes GSAP
-            // keep a compensating offset, and the landed stack ends up crooked.
-            eat.fromTo(layer, { x: index % 2 ? 60 : -60, y: -1150 - index * 90, opacity: 0 },
-              { x: 0, y: 0, opacity: 1, duration: fall, ease: 'power3.in' }, lands - fall);
+            const fraction = index / Math.max(1, all.length - 1);
+            const lands = b0 + span * (.32 + fraction * .44);
+            const spread = (all.length - 1) * 170;
+            eat.fromTo(layer, { x: index % 2 ? 12 : -12, y: (.5 - fraction) * spread },
+              { x: 0, y: 0, duration: lands - b0, ease: 'power1.inOut' }, b0);
             landSquash(lands);
             if (layer.dataset.label) showLabel(Number(layer.dataset.label), lands);
           });

@@ -14,7 +14,7 @@ export function HalalAssurance() {
         <div className={styles.identity}>
           <span className={styles.badge} aria-hidden="true">
             <svg viewBox="0 0 80 80" fill="none">
-              <circle cx="40" cy="40" r="39" fill="#f5f5f2" />
+              <circle cx="40" cy="40" r="39" fill="#f3f3f3" />
               <circle cx="40" cy="40" r="25" stroke="currentColor" strokeWidth="1.2" />
               <text x="40" y="44" textAnchor="middle" fill="currentColor" fontSize="25" fontFamily="Tahoma, Arial, sans-serif" lang="ar">حلال</text>
               <text x="40" y="56" textAnchor="middle" fill="currentColor" fontSize="7" fontWeight="700" fontFamily="Arial, sans-serif" letterSpacing=".8">HALAL</text>

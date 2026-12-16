@@ -226,10 +226,10 @@ export function LocationsShowcase({fullPage=false}:{fullPage?:boolean}) {
           <svg ref={svg} className="locations-globe" viewBox="0 0 640 640" role="img" aria-label={`Globe highlighting ${name}, United Kingdom`} data-zoom={initialCamera.zoom.toFixed(2)} data-longitude={initialCamera.lng.toFixed(2)} data-latitude={initialCamera.lat.toFixed(2)}>
             <defs>
               <radialGradient id={gradient} cx="31%" cy="24%" r="78%">
-                <stop stopColor={fullPage?'#394153':'#535858'}/><stop offset=".24" stopColor={fullPage?'#222938':'#343a3a'}/><stop offset=".54" stopColor={fullPage?'#0d111b':'#171c1d'}/><stop offset=".82" stopColor="#070a0b"/><stop offset="1" stopColor="#020303"/>
+                <stop stopColor={fullPage?'#444':'#555'}/><stop offset=".24" stopColor={fullPage?'#292929':'#393939'}/><stop offset=".54" stopColor={fullPage?'#111':'#1a1a1a'}/><stop offset=".82" stopColor="#090909"/><stop offset="1" stopColor="#000"/>
               </radialGradient>
               <radialGradient id={sheen} cx="30%" cy="23%" r="54%">
-                <stop stopColor="#fff" stopOpacity=".2"/><stop offset=".28" stopColor="#edf2ef" stopOpacity=".06"/><stop offset="1" stopColor="#fff" stopOpacity="0"/>
+                <stop stopColor="#fff" stopOpacity=".2"/><stop offset=".28" stopColor="#fff" stopOpacity=".06"/><stop offset="1" stopColor="#fff" stopOpacity="0"/>
               </radialGradient>
               <linearGradient id={shade} x1="18%" y1="13%" x2="84%" y2="83%">
                 <stop offset=".35" stopColor="#000" stopOpacity="0"/><stop offset=".75" stopColor="#000" stopOpacity=".12"/><stop offset="1" stopColor="#000" stopOpacity=".56"/>
@@ -245,35 +245,35 @@ export function LocationsShowcase({fullPage=false}:{fullPage?:boolean}) {
               <clipPath id={clip}><circle cx="320" cy="320" r="265"/></clipPath>
             </defs>
             <g className="globe-ground-shadow" filter={`url(#${groundBlur})`} aria-hidden="true">
-              <ellipse cx="328" cy="613" rx="170" ry="12" fill="#141a18" opacity=".19"/>
-              <ellipse cx="325" cy="611" rx="98" ry="6" fill="#050707" opacity=".2"/>
+              <ellipse cx="328" cy="613" rx="170" ry="12" fill="#000" opacity=".19"/>
+              <ellipse cx="325" cy="611" rx="98" ry="6" fill="#000" opacity=".2"/>
             </g>
             <circle className="globe-surface" cx="320" cy="320" r="265" fill={`url(#${gradient})`}/>
             <g clipPath={`url(#${clip})`}>
               <g className="globe-geography" mask={`url(#${dotMask})`}>
-              <path ref={grid} d={initialView.grid} fill="none" stroke="#d5dedb" strokeOpacity=".09" strokeWidth=".7"/>
-              {initialView.paths.map((path,i)=><path ref={element=>{landPaths.current[i]=element;}} key={i} d={path} fill="none" stroke="#f1f2e9" strokeOpacity={.24+i*.22} strokeWidth={1.3+i*.3} strokeLinecap="round"/>)}
-              <path ref={detail} d={initialView.detail} fill="none" stroke="#f1f2e9" opacity="0" strokeWidth="2.15" strokeLinecap="round"/>
-              <path ref={coast} d={initialView.coast} fill="none" stroke="#e5eae4" opacity="0" strokeWidth=".9"/>
+              <path ref={grid} d={initialView.grid} fill="none" stroke="#ddd" strokeOpacity=".09" strokeWidth=".7"/>
+              {initialView.paths.map((path,i)=><path ref={element=>{landPaths.current[i]=element;}} key={i} d={path} fill="none" stroke="#f1f1f1" strokeOpacity={.24+i*.22} strokeWidth={1.3+i*.3} strokeLinecap="round"/>)}
+              <path ref={detail} d={initialView.detail} fill="none" stroke="#f1f1f1" opacity="0" strokeWidth="2.15" strokeLinecap="round"/>
+              <path ref={coast} d={initialView.coast} fill="none" stroke="#eee" opacity="0" strokeWidth=".9"/>
               </g>
               <circle cx="320" cy="320" r="265" fill={`url(#${sheen})`}/>
               <circle cx="320" cy="320" r="265" fill={`url(#${shade})`}/>
               <circle cx="320" cy="320" r="265" fill={`url(#${rim})`}/>
-              <path ref={trail} className="globe-branch-trail" fill="none" stroke="#ffc44d" strokeOpacity=".8" strokeWidth="1.6" pathLength="100" strokeDasharray="100"/>
-              {openLocations.map((branch,i)=>{const p=projectPoint(branch.lng,branch.lat,initialCamera.lng,initialCamera.lat,initialCamera.zoom);return <circle ref={element=>{branchDots.current[i]=element;}} key={branch.id} cx={p.x} cy={p.y} r="3.5" fill="#ffc44d" stroke="#1c241f" strokeWidth="1" opacity={fullPage&&branch.id!==selected.id ? .5 : 0}/>;})}
+              <path ref={trail} className="globe-branch-trail" fill="none" stroke="#fff" strokeOpacity=".8" strokeWidth="1.6" pathLength="100" strokeDasharray="100"/>
+              {openLocations.map((branch,i)=>{const p=projectPoint(branch.lng,branch.lat,initialCamera.lng,initialCamera.lat,initialCamera.zoom);return <circle ref={element=>{branchDots.current[i]=element;}} key={branch.id} cx={p.x} cy={p.y} r="3.5" fill="#fff" stroke="#000" strokeWidth="1" opacity={fullPage&&branch.id!==selected.id ? .5 : 0}/>;})}
             </g>
-            <circle cx="320" cy="320" r="264.5" fill="none" stroke="#b8c3bd" strokeOpacity=".15" strokeWidth="1"/>
-            <path d="M78 212A265 265 0 0 1 412 71" fill="none" stroke="#e1e7e3" strokeOpacity=".32" strokeWidth="1.2"/>
-            <path ref={leader} className="globe-city-leader" d={`M${initialPoint.x} ${initialPoint.y}L${initialLabelX+labelWidth} ${initialLabelY+26}`} fill="none" stroke="#ffcd64" strokeWidth="1.3"/>
+            <circle cx="320" cy="320" r="264.5" fill="none" stroke="#bbb" strokeOpacity=".15" strokeWidth="1"/>
+            <path d="M78 212A265 265 0 0 1 412 71" fill="none" stroke="#eee" strokeOpacity=".32" strokeWidth="1.2"/>
+            <path ref={leader} className="globe-city-leader" d={`M${initialPoint.x} ${initialPoint.y}L${initialLabelX+labelWidth} ${initialLabelY+26}`} fill="none" stroke="#fff" strokeWidth="1.3"/>
             <g ref={pin} className="globe-marker" data-location-id={selected.id} transform={`translate(${initialPoint.x} ${initialPoint.y})`}>
-              <circle key={selected.id} className="globe-marker-halo" r="20" fill={fullPage?'#fff':'#ffc44d'} fillOpacity=".12" stroke={fullPage?'#fff':'#ffc44d'} strokeOpacity=".6"/>
-              <circle r="11" fill={fullPage?'#fff':'#ffc44d'} fillOpacity=".2"/>
-              <path d="M0 0C-3-5-10-12-10-19a10 10 0 0 1 20 0C10-12 3-5 0 0Z" fill={fullPage?'#fff':'#ffc44d'} stroke="#242820" strokeWidth="1.5"/>
-              <circle cy="-19" r="3.5" fill="#242820"/>
+              <circle key={selected.id} className="globe-marker-halo" r="20" fill="#fff" fillOpacity=".12" stroke="#fff" strokeOpacity=".6"/>
+              <circle r="11" fill="#fff" fillOpacity=".2"/>
+              <path d="M0 0C-3-5-10-12-10-19a10 10 0 0 1 20 0C10-12 3-5 0 0Z" fill="#fff" stroke="#000" strokeWidth="1.5"/>
+              <circle cy="-19" r="3.5" fill="#000"/>
             </g>
             <g ref={label} className="globe-city-label" transform={`translate(${initialLabelX} ${initialLabelY})`}>
-              <rect width={labelWidth} height="48" rx="3" fill="#f8f8f4" stroke="#17171718"/>
-              <text x="16" y="31" fill="#171b19" fontFamily="Arial, sans-serif" fontSize="22" fontWeight="700">{name}</text>
+              <rect width={labelWidth} height="48" rx="3" fill="#fff" stroke="#00000018"/>
+              <text x="16" y="31" fill="#000" fontFamily="Arial, sans-serif" fontSize="22" fontWeight="700">{name}</text>
             </g>
           </svg>
           </div>

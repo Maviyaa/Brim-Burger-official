@@ -24,7 +24,7 @@ function TopicIcon({ index }: { index: number }) {
   </svg>;
 }
 
-export function Brimmy() {
+export function Brimmy({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [nearFooter, setNearFooter] = useState(false);
   const [narrow, setNarrow] = useState(false);
@@ -43,19 +43,19 @@ export function Brimmy() {
 
   // Phones always get the compact mascot button; the full card covers content there.
   useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return;
+    if (compact || typeof window.matchMedia !== 'function') return;
     const media = window.matchMedia('(min-width: 761px)');
     const sync = () => setNarrow(!media.matches);
     sync();
     media.addEventListener('change', sync);
     return () => media.removeEventListener('change', sync);
-  }, []);
+  }, [compact]);
 
   // Shrink to the mascot button near the footer and over full-bleed scenes that
   // opt in with [data-brimmy-quiet] (e.g. the homepage burger journey), so the
   // launcher never sits on top of their primary actions.
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
+    if (compact || typeof IntersectionObserver === 'undefined') return;
     const visible = new Set<Element>();
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target));
@@ -82,7 +82,7 @@ export function Brimmy() {
     const mutations = typeof MutationObserver === 'undefined' || !main ? null : new MutationObserver(rewatch);
     mutations?.observe(main!, { childList: true, subtree: true });
     return () => { cancelAnimationFrame(frame); observer.disconnect(); mutations?.disconnect(); };
-  }, []);
+  }, [compact]);
 
   useEffect(() => {
     if (!open) return;
@@ -144,7 +144,7 @@ export function Brimmy() {
   }
 
   return <>
-    <button ref={launcher} type="button" className="brimmy-launcher" data-compact={nearFooter || narrow} aria-label="Ask Brimmy" aria-expanded={open} aria-haspopup="dialog" aria-controls="brimmy-chat" onClick={showChat}>
+    <button ref={launcher} type="button" className="brimmy-launcher" data-compact={compact || nearFooter || narrow} aria-label="Ask Brimmy" title="Ask Brimmy" aria-expanded={open} aria-haspopup="dialog" aria-controls="brimmy-chat" onClick={showChat}>
       <span className="brimmy-launcher-copy"><strong>Ask Brimmy</strong><span className="brimmy-launcher-caption"><TopicIcon index={3} />Let’s talk burgers</span></span>
       <span className="brimmy-launcher-mark" aria-hidden="true"><BrimmyMascot /><span className="brimmy-launcher-spark"><Star /></span></span>
     </button>
@@ -170,7 +170,11 @@ export function Brimmy() {
             <div className="brimmy-welcome-intro">
               <p className="brimmy-eyebrow"><Star />Made for your cravings</p>
               <div className="brimmy-hero-copy"><h3 ref={welcomeHeading} tabIndex={-1}>GOOD TASTE.<br /><span>GREAT CHAT.</span></h3><p>Let’s find your<br />next favourite.</p></div>
-              <div className="brimmy-hero-art" aria-hidden="true"><span className="brimmy-hero-orbit" /><img src="/images/motion/burger-480.webp" alt="" width="480" height="360" decoding="async" loading="lazy" /><span className="brimmy-hero-sticker">BIG ON<br />FLAVOUR.</span></div>
+              <div className="brimmy-hero-art" aria-hidden="true">
+                <span className="brimmy-hero-orbit" />
+                <BrimmyMascot />
+                <Star className="brimmy-hero-spark" />
+              </div>
             </div>
             <div className="brimmy-hello"><p><strong>What sounds good?</strong><span>Pick a topic, or ask me below.</span></p><span className="brimmy-hello-mark"><BurgerMark /></span></div>
             <p className="brimmy-topics-label">A good place to start</p>

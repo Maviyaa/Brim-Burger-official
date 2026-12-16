@@ -1,10 +1,6 @@
-/* Black & white footer: a ticker, a white brand card, monochrome links, an
-   outlined contact card and a giant 3D BRIM. wordmark. The burger photo is the
-   only colour, as on the rest of the site. */
+/* Footer with the original oversize BRIM wordmark. */
 footer.footer {
-  --ink: #0e0e0d;
-  --paper: #f6f5f0;
-  --muted: #a9a9a2;
+  --muted: #bcbcbc;
   --line: #ffffff26;
   position: relative;
   overflow: hidden;
@@ -48,16 +44,16 @@ footer.footer {
   border-radius: 14px;
   background: var(--paper);
   color: var(--ink);
-  box-shadow: 8px 8px 0 #3c3c39;
+  box-shadow: 8px 8px 0 #3c3c3c;
   transform: rotate(-1.2deg);
 }
 .brandTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .logo { display: block; flex: 0 1 110px; min-width: 0; max-width: 60%; }
 .logo img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
-.burgerStamp { display: grid; place-items: center; width: 84px; height: 84px; flex-shrink: 0; border: 2px dashed #0e0e0d55; border-radius: 50%; transform: rotate(-10deg); }
+.burgerStamp { display: grid; place-items: center; width: 84px; height: 84px; flex-shrink: 0; border: 2px dashed #0005; border-radius: 50%; transform: rotate(-10deg); }
 .burgerStamp img { width: 96px; max-width: none; height: 96px; object-fit: contain; filter: drop-shadow(0 6px 4px #0000003a); }
-.brandStatement { margin-top: 18px; font-family: var(--font-display); font-size: clamp(26px, 2.2vw, 34px); line-height: 1.08; letter-spacing: -.045em; text-shadow: .03em .03em 0 #b9b9b2, .06em .06em 0 #8d8d86; }
-.brandCaption { margin-top: 10px; font-size: .875rem; line-height: 1.6; color: #55554f; }
+.brandStatement { margin-top: 18px; font-family: var(--font-display); font-size: clamp(26px, 2.2vw, 34px); line-height: 1.08; letter-spacing: -.045em; text-shadow: .03em .03em 0 #bababa, .06em .06em 0 #8d8d8d; }
+.brandCaption { margin-top: 10px; font-size: .875rem; line-height: 1.6; color: #555; }
 .findLink { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; gap: 8px; min-height: 44px; margin-top: 20px; padding: 10px 15px; border: 2px solid var(--ink); border-radius: 999px; background: var(--ink); color: var(--paper); font-size: .875rem; font-weight: 700; line-height: 1.4; transition: background .2s, color .2s, transform .2s; }
 .findLink svg { width: 17px; height: 17px; }
 .findLink:hover { background: transparent; color: var(--ink); transform: rotate(-2deg); }
@@ -85,7 +81,7 @@ footer.footer {
 
 /* Giant 3D wordmark, cropped by the bottom edge. */
 .wordmark { margin: 18px 0 -0.16em; font-family: var(--font-display); font-weight: 800; font-size: clamp(110px, 25vw, 400px); line-height: .82; letter-spacing: -.065em; text-align: center; color: var(--paper); white-space: nowrap; user-select: none; pointer-events: none;
-  text-shadow: .012em .012em 0 #4a4a46, .024em .024em 0 #4a4a46, .036em .036em 0 #3c3c39, .048em .048em 0 #262624, .06em .06em 0 #262624, .1em .14em .14em #0000008a; }
+  text-shadow: .012em .012em 0 #4a4a4a, .024em .024em 0 #4a4a4a, .036em .036em 0 #3c3c3c, .048em .048em 0 #262626, .06em .06em 0 #262626, .1em .14em .14em #0000008a; }
 
 .fineprint { position: relative; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; min-height: 72px; padding: 12px 82px max(12px, env(safe-area-inset-bottom)) 0; border-top: 2px solid var(--paper); background: var(--ink); color: var(--muted); }
 .fineprint small { font-size: .75rem; line-height: 1.6; }
@@ -109,7 +105,7 @@ footer.footer {
   :global(body:has(.burger-layer--bun-base)) footer.footer { padding-top: 48px; }
   .inner { padding-top: 36px; }
   .content { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-bottom: 26px; }
-  .brandPanel { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; padding: 20px 24px; transform: none; box-shadow: 6px 6px 0 #3c3c39; }
+  .brandPanel { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; padding: 20px 24px; transform: none; box-shadow: 6px 6px 0 #3c3c3c; }
   .brandTop { grid-column: 1; grid-row: 1 / 3; justify-content: flex-start; gap: 20px; }
   .burgerStamp { width: 64px; height: 64px; }
   .burgerStamp img { width: 72px; height: 72px; }
@@ -141,6 +137,8 @@ footer.footer {
   .fineprint { justify-content: flex-start; gap: 0 24px; padding-right: 66px; }
 }
 
+.groupHeading, .contactHeading { color: var(--paper); font: 400 clamp(17px,1.5vw,24px)/1.15 var(--font-poster); text-transform: uppercase; letter-spacing: .025em; }
+.brandStatement { font-family: var(--font-poster); font-weight: 400; line-height: 1.1; letter-spacing: .005em; text-shadow: none; }
 @media (prefers-reduced-motion: reduce) {
   .footer a, .footer a::after { transition: none; }
   .tickerTrack { animation: none; }

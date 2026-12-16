@@ -209,7 +209,7 @@ export function DrinkableShake() {
       {/* The emptied plastic: the same photo, washed out and desaturated. */}
       <filter id={`empty-${id}`}><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".38"/></feComponentTransfer></filter>
       <linearGradient id={`straw-${id}`} x1="0" x2="1">
-        <stop offset="0" stopColor="#d9d7cf"/><stop offset=".45" stopColor="#fbfaf5"/><stop offset="1" stopColor="#c9c7be"/>
+        <stop offset="0" stopColor="#d8d8d8"/><stop offset=".45" stopColor="#fff"/><stop offset="1" stopColor="#c8c8c8"/>
       </linearGradient>
       <radialGradient id={`surface-${id}`} cx=".5" cy=".35" r=".7">
         <stop offset="0" stopColor="#f6efdf"/><stop offset="1" stopColor="#dccfb2"/>
@@ -222,7 +222,7 @@ export function DrinkableShake() {
     {/* Straw: behind the drink, visible above it and through the empty plastic. */}
     <g className="shake-straw" transform="rotate(10 330 380)">
       <rect x="312" y="-90" width="34" height="900" rx="8" fill={`url(#straw-${id})`}/>
-      {[0, 1, 2, 3, 4, 5, 6, 7].map(index => <path key={index} d={`M312 ${-66 + index * 112} l34 -26 v20 l-34 26Z`} fill="#1b1b1a" opacity=".9"/>)}
+      {[0, 1, 2, 3, 4, 5, 6, 7].map(index => <path key={index} d={`M312 ${-66 + index * 112} l34 -26 v20 l-34 26Z`} fill="#000" opacity=".9"/>)}
     </g>
     {/* The cream crown is the top of the real photo; it sinks into the cup first. */}
     <g filter={`url(#depth-${id})`}>

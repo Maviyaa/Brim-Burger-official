@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
+    "postbuild": "node scripts/normalise-static-export.cjs",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test-interactions.cjs && node scripts/test-brimmy.cjs && node scripts/test-brimmy-context.cjs"
   },

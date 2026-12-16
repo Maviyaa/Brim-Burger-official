@@ -1,6 +1,8 @@
 ﻿import type { Metadata } from 'next';
 import Link from 'next/link';
 import { EnquiryForm } from '@/components/enquiry-form';
+import { FoodImage } from '@/components/food-image';
+import { ArrowIcon as Arrow } from '@/components/icons';
 import styles from './contact.module.css';
 
 export const metadata: Metadata = {
@@ -8,39 +10,39 @@ export const metadata: Metadata = {
   description: 'Have a question or something to share? Get in touch with the BRIM team, find your local restaurant or ask about franchising.',
 };
 
-function Arrow() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-}
-
 export default function ContactPage() {
   return <div className={styles.page}>
-    <section className={`${styles.shell} ${styles.layout}`} aria-labelledby="contact-title">
-      <div className={styles.details}>
-        <header className={styles.heading}>
-          <p className={styles.eyebrow}>We’re all ears</p>
-          <h1 id="contact-title">LET’S TALK.</h1>
-          <p className={styles.intro}>A question, a little feedback or a big idea.<br />There’s always room for a conversation.</p>
-        </header>
-
-        <div className={styles.emailRow}>
-          <span className={styles.emailIcon} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-          <div><h2>Email the team</h2><a href="mailto:info@brimburgers.com">info@brimburgers.com</a></div>
-        </div>
-
-        <div className={styles.officeGrid}>
-          <div><h2>Head office</h2><address>1c Amberside, Wood Lane<br />Hemel Hempstead, Hertfordshire<br />HP2 4TP, United Kingdom</address></div>
-          <div><h2>Office hours</h2><p>Monday–Friday<br /><strong>9:00am–5:00pm</strong></p><span>Restaurant hours vary by location.</span></div>
-        </div>
-
-        <div className={styles.restaurantHelp}>
-          <h2>A question about your local BRIM?</h2>
-          <p>For opening hours, menu availability or help with your visit, get in touch with your restaurant.</p>
-          <Link href="/locations/" className={styles.textLink}>Find your restaurant <Arrow /></Link>
-        </div>
-
-        <div className={styles.franchiseLink}><p>Thinking about your own BRIM?</p><Link href="/franchising/">Explore franchising <Arrow /></Link></div>
+    <section className={`page-shell ${styles.layout}`} aria-labelledby="contact-title">
+      <header className={styles.heading}>
+        <p className={styles.eyebrow}>Contact BRIM</p>
+        <h1 id="contact-title">Let’s talk.</h1>
+        <p className={styles.intro}>Got a question or feedback on your last visit? Drop the team a line.</p>
+        <a className={styles.email} href="mailto:info@brimburgers.com">info@brimburgers.com <Arrow /></a>
+      </header>
+      <div className={styles.photo}>
+        <FoodImage src="/images/campaign/team.webp" width="1024" height="683" alt="A BRIM team member holding a towering cheeseburger" fetchPriority="high" />
       </div>
-      <EnquiryForm variant="contact" />
+      <div className={styles.enquiry}><EnquiryForm variant="contact" /></div>
+    </section>
+
+    <section className={styles.directory} aria-label="More ways to reach BRIM">
+      <div className={`page-shell ${styles.links}`}>
+        <div>
+          <h2>Your local BRIM</h2>
+          <p>For opening hours, menu availability or help with an order, contact the restaurant directly.</p>
+          <Link href="/locations/">Find your restaurant <Arrow /></Link>
+        </div>
+        <div>
+          <h2>Head office</h2>
+          <address>1c Amberside, Wood Lane<br />Hemel Hempstead, Hertfordshire<br />HP2 4TP, United Kingdom</address>
+          <p className={styles.hours}>Monday–Friday, 9am–5pm</p>
+        </div>
+        <div>
+          <h2>Franchising</h2>
+          <p>Thinking about opening a BRIM in your town? Tell us where you have in mind.</p>
+          <Link href="/franchising/">Explore franchising <Arrow /></Link>
+        </div>
+      </div>
     </section>
   </div>;
 }

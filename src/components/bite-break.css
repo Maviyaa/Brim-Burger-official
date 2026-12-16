@@ -1,12 +1,12 @@
 /* Bite breaks: loud bands between home sections, each with a landing spot for
-   the travelling burger. Tones: yellow, ink, tomato. Sides: left, right, center. */
+   the travelling burger. Tones: paper and ink. Sides: left, right, center. */
 .bite-break{
-  --bb-bg:#f6f5f0;--bb-ink:#0e0e0d;--bb-strip:#0e0e0d;--bb-strip-ink:#f6f5f0;--extrude:#b9b9b2;--extrude-far:#8d8d86;
+  --bb-bg:#fff;--bb-ink:#000;--bb-strip:#000;--bb-strip-ink:#fff;--extrude:#bbb;--extrude-far:#8c8c8c;
   --slot-w:clamp(220px,28vw,430px);--slot-aspect:1024/1082;
   position:relative;overflow:hidden;background:var(--bb-bg);color:var(--bb-ink);isolation:isolate
 }
-.bite-break--ink{--bb-bg:#0e0e0d;--bb-ink:#f6f5f0;--bb-strip:#f6f5f0;--bb-strip-ink:#0e0e0d;--extrude:#3c3c39;--extrude-far:#1c1c1a}
-.bite-break--paper{--bb-bg:#f6f5f0;--bb-ink:#0e0e0d;--bb-strip:#0e0e0d;--bb-strip-ink:#f6f5f0;--extrude:#b9b9b2;--extrude-far:#8d8d86}
+.bite-break--ink{--bb-bg:#000;--bb-ink:#fff;--bb-strip:#fff;--bb-strip-ink:#000;--extrude:#3c3c3c;--extrude-far:#1c1c1c}
+.bite-break--paper{--bb-bg:#fff;--bb-ink:#000;--bb-strip:#000;--bb-strip-ink:#fff;--extrude:#bbb;--extrude-far:#8c8c8c}
 html[data-burger-companion='chicken'] .bite-break{--slot-w:clamp(240px,33vw,500px);--slot-aspect:1024/759}
 html[data-burger-companion='shakes'] .bite-break{--slot-w:clamp(130px,15vw,230px);--slot-aspect:580/1010}
 
@@ -60,6 +60,7 @@ html:not([data-burger-companion]) .bite-break-slot{visibility:hidden}
 .bite-break-button,.bite-break-button:hover{background:var(--bb-ink);border-color:var(--bb-ink);color:var(--bb-bg);box-shadow:5px 5px 0 var(--extrude-far)}
 .bite-break-link{background:var(--bb-bg);color:var(--bb-ink)}
 .bite-break-link svg{width:18px;height:18px}
+.bite-break-actions :focus-visible{outline-color:var(--bb-ink)}
 :is(.bite-break-button,.bite-break-link):hover{transform:translate(-2px,-2px) rotate(-1.5deg)}
 .bite-break-button:hover{box-shadow:7px 7px 0 var(--extrude-far)}
 .bite-break-link:hover{box-shadow:7px 7px 0 var(--bb-ink)}

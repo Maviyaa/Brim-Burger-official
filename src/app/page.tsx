@@ -1,79 +1,68 @@
 import Link from 'next/link';
-import { ScrollChoreography } from '@/components/scroll-choreography';
-import { Star } from '@/components/icons';
-import { FeaturedMenu } from '@/components/featured-menu';
-import { HomeLocations } from '@/components/home-locations';
-import { AnimatedHero } from '@/components/animated-hero';
-import { BiteBreak, FinishActions } from '@/components/bite-break';
-import { BurgerLayer } from '@/components/burger-layer';
-import { Home3D } from '@/components/home-3d';
-import { TastePicker } from '@/components/taste-picker';
-import './home-editorial.css';
+import { CampaignHero } from '@/components/campaign-hero';
+import { Favourites } from '@/components/favourites';
+import { KitchenReels } from '@/components/kitchen-reels';
+import { MenuRibbon } from '@/components/menu-ribbon';
+import { ArrowIcon, PinIcon } from '@/components/icons';
+import { OrderButton } from '@/components/order-button';
+import { openLocations } from '@/data/locations';
+import styles from './home.module.css';
+
+const social = [
+  ['stripes', 'A BRIM cheeseburger held up against our stripes'],
+  ['fries', 'Two cups of golden seasoned fries'],
+  ['feast', 'Burgers, loaded fries, onion rings and hot dogs to share'],
+  ['caramel', 'A shake with whipped cream and biscuit crumbs'],
+  ['sundae', 'Chocolate brownie and ice cream'],
+];
+const instagram = 'https://www.instagram.com/brimburgers/';
 
 export default function Home() {
-  return <div className="editorial-home">
-    <ScrollChoreography/>
-    <Home3D/>
-    {/* Built like a burger, top bun to bottom bun. The hero burger travels the whole
-        stack: it lands in each bite break and rides in the side lane of each section. */}
-    <BurgerLayer name="bun"><AnimatedHero/></BurgerLayer>
+  return <div className={styles.home} data-brimmy-quiet="">
+    <CampaignHero/>
+    <MenuRibbon/>
+    <Favourites/>
 
-    <BurgerLayer name="cheese">
-      <BiteBreak side="right" tone="paper"
-        burger={{ title: ['FIRST', 'BITE.'], line: 'Bun, sauce, cheese. It all goes at once.', sticker: 'BITE 1 / 7' }}
-        shake={{ title: ['CREAM', 'FIRST.'], line: 'The whipped top goes before the straw does.', sticker: 'SIP 1 / 7' }}/>
-    </BurgerLayer>
+    <KitchenReels/>
 
-    <BurgerLayer name="patty" lane="left"><FeaturedMenu/></BurgerLayer>
-
-    <BurgerLayer name="pickle">
-      <BiteBreak side="right" tone="paper"
-        burger={{ title: ['KEEP', 'GOING.'], line: 'Four smashed patties, quad cheese, no slowing down.', sticker: 'BITE 3 / 7' }}
-        shake={{ title: ['KEEP', 'SIPPING.'], line: 'Three quarters, then half. Steady now.', sticker: 'SIP 3 / 7' }}/>
-    </BurgerLayer>
-
-    <BurgerLayer name="lettuce" lane="left"><TastePicker/></BurgerLayer>
-
-    <BurgerLayer name="tomato">
-      <BiteBreak side="center" tone="paper"
-        burger={{ title: ['HALF', 'GONE.'], line: 'Don’t stop now. The best bite is the next one.', sticker: 'BITE 5 / 7' }}
-        shake={{ title: ['HALF A', 'SHAKE.'], line: 'The level’s dropping and the cookie bits are winning.', sticker: 'SIP 5 / 7' }}/>
-    </BurgerLayer>
-
-    <BurgerLayer name="sauce" lane="right"><HomeLocations/></BurgerLayer>
-
-    <BurgerLayer name="cheese">
-      <BiteBreak side="left" tone="paper"
-        burger={{ title: ['LAST', 'LAP.'], line: 'One more bite and it’s crumbs.', sticker: 'BITE 6 / 7' }}
-        shake={{ title: ['LAST', 'DROPS.'], line: 'Tip it back. Nearly empty.', sticker: 'SIP 6 / 7' }}/>
-    </BurgerLayer>
-
-    <BurgerLayer name="mayo" lane="right">
-      <div className="franchise-wrap">
-        <section className="franchise-band page-shell" aria-labelledby="franchise-teaser-title" data-reveal data-tilt="">
-          <div className="franchise-band-photo">
-            <img src="/images/locations/store-exterior-1280.webp" srcSet="/images/locations/store-exterior-640.webp 640w, /images/locations/store-exterior-1280.webp 1280w"
-              sizes="(max-width: 820px) 100vw, 46vw" alt="A BRIM restaurant from the street" width="1280" height="905" loading="lazy" decoding="async"/>
-          </div>
-          <div className="franchise-band-copy">
-            <p className="franchise-band-kicker"><Star/>Think big. Think BRIM.</p>
-            <h2 id="franchise-teaser-title" className="display">LET’S GROW<br/>SOMETHING GOOD.</h2>
-            <p>Got an appetite for something bigger? Let’s talk about bringing BRIM to your neighbourhood.</p>
-            <div className="franchise-band-actions">
-              <Link href="/franchising/" className="button button--light">Explore franchising</Link>
-              <Link href="/franchising/#franchise-enquiry" className="franchise-band-link">Make an enquiry</Link>
-            </div>
-          </div>
-        </section>
+    <section className={styles.find} id="find-your-brim" aria-labelledby="branch-heading">
+      <div>
+        <p className={styles.script}>Your local spot</p>
+        <h2 id="branch-heading">Find a BRIM.</h2>
+        <p>From Hemel Hempstead to Edinburgh. Pick your branch for directions, restaurant details and online orders.</p>
+        <OrderButton className={styles.action}><PinIcon/> Order from a branch</OrderButton>
       </div>
-    </BurgerLayer>
+      <div className={styles.branchList}>
+        {openLocations.map(location => <Link key={location.id} prefetch={false} href={`/locations/?branch=${location.id}#branch-details`}>
+          <span>{location.name.replace(/^Brim /, '')}</span>
+          <small>{location.neighborhood}</small><ArrowIcon/>
+        </Link>)}
+      </div>
+    </section>
 
-    <BurgerLayer name="bun-base" height={72}>
-      <BiteBreak side="center" tone="paper"
-        burger={{ title: ['ALL', 'GONE.'], line: 'Still hungry? Round two starts on the menu.', sticker: 'BITE 7 / 7' }}
-        shake={{ title: ['EVERY LAST', 'DROP.'], line: 'Still thirsty? Round two starts on the menu.', sticker: 'EMPTY' }}>
-        <FinishActions/>
-      </BiteBreak>
-    </BurgerLayer>
+    <section className={styles.social} aria-labelledby="social-heading">
+      <div className={styles.socialTop}>
+        <h2 id="social-heading">Caught at BRIM.</h2>
+        <a href={instagram} target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="23" height="23" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.6" r=".45"/>
+          </svg>@brimburgers <ArrowIcon/>
+        </a>
+      </div>
+      <div className={styles.gallery}>
+        {social.map(([photo, alt]) => <div key={photo}>
+          <img src={`/images/campaign/${photo}.webp`} alt={alt} width="1024" height="683" loading="lazy" decoding="async"/>
+        </div>)}
+      </div>
+    </section>
+
+    <section className={styles.franchise} aria-labelledby="franchise-heading">
+      <img src="/images/locations/store-exterior-1280.webp" alt="Illuminated BRIM storefront" width="1280" height="905" loading="lazy"/>
+      <div>
+        <h2 id="franchise-heading">Open your own BRIM.</h2>
+        <p>Bring our burgers to your neighbourhood.</p>
+        <Link href="/franchising/" className={styles.action}>Explore franchising <ArrowIcon/></Link>
+      </div>
+    </section>
   </div>;
 }
