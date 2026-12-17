@@ -7,6 +7,8 @@ import { PinIcon } from './icons';
 import { globeView, projectPoint } from './globe-projection';
 import { useScrollScene, clampProgress } from './use-scroll-scene';
 import { BranchCarousel, SelectedLocationCard } from './location-cards';
+import { LocationFinder, useLocationFinder } from './location-finder';
+import { distanceLabel, nearestFirst } from '@/lib/branch-distance';
 import './locations-showcase.css';
 import './locations-studio.css';
 
@@ -22,7 +24,12 @@ export function LocationsShowcase({fullPage=false}:{fullPage?:boolean}) {
   const [selectedId,setSelectedId]=useState(openLocations[0].id);
   const [filter,setFilter]=useState<LocationFilter>('all');
   const [mode,setMode]=useState<'world'|'uk'>('world');
-  const visibleBranches=useMemo(()=>branches.filter(branch=>filter==='all'||branch.status===filter),[branches,filter]);
+  const finder=useLocationFinder();
+  const { distances, clear: clearLocation }=finder;
+  const orderedBranches=useMemo(()=>nearestFirst(branches,distances),[branches,distances]);
+  const visibleBranches=useMemo(()=>orderedBranches.filter(branch=>filter==='all'||branch.status===filter),[orderedBranches,filter]);
+  const nearby=visibleBranches[0];
+  const nearest=distances&&nearby ? `${nearby.status==='coming-soon'?'Nearest upcoming':'Nearest'} · ${shortName(nearby)} · ${distanceLabel(distances,nearby.id)}` : undefined;
   const selected=branches.find(location=>location.id===selectedId)||openLocations[0];
   const name=shortName(selected);
   const section=useRef<HTMLElement>(null);
@@ -147,17 +154,24 @@ export function LocationsShowcase({fullPage=false}:{fullPage?:boolean}) {
     if(!fullPage)return;
     const sync=()=>{
       const id=new URLSearchParams(window.location.search).get('branch');
+      clearLocation();
       setFilter('all');
       if(id&&locations.some(branch=>branch.id===id))choose(id,false,false);
       else { modeRef.current='world';setMode('world');choose(openLocations[0].id,false,false); }
     };
     sync();window.addEventListener('popstate',sync);
     return()=>window.removeEventListener('popstate',sync);
-  },[fullPage,choose]);
+  },[fullPage,choose,clearLocation]);
+
+  function selectBranch(id:string) {
+    if(finder.pending||finder.error)clearLocation();
+    choose(id);
+  }
 
   function changeFilter(value:LocationFilter) {
+    if(finder.pending||finder.error)clearLocation();
     setFilter(value);
-    const matching=branches.filter(branch=>value==='all'||branch.status===value);
+    const matching=orderedBranches.filter(branch=>value==='all'||branch.status===value);
     if(!matching.some(branch=>branch.id===selectedId)&&matching[0])choose(matching[0].id);
   }
 
@@ -176,24 +190,30 @@ export function LocationsShowcase({fullPage=false}:{fullPage?:boolean}) {
       <header className="locations-showcase-heading">
         <div><p className="locations-kicker">{fullPage?`Locations · ${openLocations.length} open · ${locations.length-openLocations.length} coming soon`:'Good food. Closer to home.'}</p><Heading id="locations-showcase-title" className="locations-showcase-title">{fullPage?'BRIM NEAR YOU':<>YOUR WORLD.<br/>YOUR BRIM.</>}</Heading></div>
         {!fullPage&&<div className="locations-heading-note"><p>Pick your place.<br/>We&apos;ll meet you there.</p><Link href="/locations/">Explore all locations</Link></div>}
-        {fullPage&&<div className="locations-status-filter" role="group" aria-label="Filter locations">
-          {([['all','All'],['open','Open'],['coming-soon','Coming soon']] as const).map(([value,label])=><button type="button" key={value} aria-pressed={filter===value} onClick={()=>changeFilter(value)}>{label}</button>)}
+        {fullPage&&<div className="locations-finder-tools">
+          <div className="locations-status-filter" role="group" aria-label="Filter locations">
+            {([['all','All'],['open','Open'],['coming-soon','Coming soon']] as const).map(([value,label])=><button type="button" key={value} aria-pressed={filter===value} onClick={()=>changeFilter(value)}>{label}</button>)}
+          </div>
+          <LocationFinder finder={finder} nearest={nearest} onFound={miles=>{
+            const closest=nearestFirst(visibleBranches,miles)[0];
+            if(closest)choose(closest.id);
+          }}/>
         </div>}
       </header>
       <div className="locations-atlas">
         {fullPage&&<aside className="locations-sidebar" aria-label="BRIM branches">
           <p className="locations-sidebar-label">Branches<span>{visibleBranches.length} places</span></p>
           <div className="locations-studio-branches" role="group" aria-label="Choose your BRIM location" data-lenis-prevent>
-            {visibleBranches.map(location=><button type="button" key={location.id} aria-pressed={selected.id===location.id} onClick={()=>choose(location.id)}>
-              <span className="locations-branch-number" aria-hidden="true">{String(branches.indexOf(location)+1).padStart(2,'0')}</span>
-              <span className="locations-branch-name"><strong>{shortName(location)}</strong><small>{location.city}{location.status==='coming-soon'?' · Coming soon':''}</small></span>
+            {visibleBranches.map(location=><button type="button" key={location.id} aria-pressed={selected.id===location.id} onClick={()=>selectBranch(location.id)}>
+              <span className="locations-branch-number" aria-hidden="true">{String(orderedBranches.indexOf(location)+1).padStart(2,'0')}</span>
+              <span className="locations-branch-name"><strong>{shortName(location)}</strong><small>{location.city}{location.status==='coming-soon'?' · Coming soon':''}{distances&&` · ${distanceLabel(distances,location.id)}`}</small></span>
               <span className="locations-branch-pointer" aria-hidden="true">↗</span>
             </button>)}
           </div>
         </aside>}
         <div className="locations-globe-panel">
           <div className="locations-globe-country"><span>United Kingdom</span><div className="globe-view-controls" role="group" aria-label="Globe view"><button type="button" aria-pressed={mode==='world'} onClick={world}>World</button><button type="button" aria-pressed={mode==='uk'} onClick={closeUp}>UK close-up</button></div></div>
-          <div className="locations-mobile-select"><label htmlFor={selectId}>Choose your BRIM</label><select id={selectId} value={selected.id} onChange={event=>choose(event.target.value)}>{visibleBranches.map(branch=><option value={branch.id} key={branch.id}>{shortName(branch)}{branch.status==='coming-soon'?' — Coming soon':''}</option>)}</select><span aria-hidden="true"/></div>
+          <div className="locations-mobile-select"><label htmlFor={selectId}>Choose your BRIM</label><select id={selectId} value={selected.id} onChange={event=>selectBranch(event.target.value)}>{visibleBranches.map(branch=><option value={branch.id} key={branch.id}>{shortName(branch)}{distances&&` · ${distanceLabel(distances,branch.id)}`}{branch.status==='coming-soon'?' — Coming soon':''}</option>)}</select><span aria-hidden="true"/></div>
           <div className="earth-viewport" role="group" tabIndex={0} aria-label="Interactive Earth globe" aria-describedby={helpId}
             onPointerDown={event=>{
               if(event.button!==0||event.isPrimary===false)return;
@@ -273,14 +293,14 @@ export function LocationsShowcase({fullPage=false}:{fullPage?:boolean}) {
             </g>
             <g ref={label} className="globe-city-label" transform={`translate(${initialLabelX} ${initialLabelY})`}>
               <rect width={labelWidth} height="48" rx="3" fill="#fff" stroke="#00000018"/>
-              <text x="16" y="31" fill="#000" fontFamily="Arial, sans-serif" fontSize="22" fontWeight="700">{name}</text>
+              <text x="16" y="31" fill="#000" fontFamily="var(--font-body)" fontSize="22" fontWeight="700">{name}</text>
             </g>
           </svg>
           </div>
           <p id={helpId} className="earth-interaction-hint"><span aria-hidden="true">↔</span> Drag to explore <span>·</span> Arrow keys to rotate</p>
           <div className="locations-globe-caption">{fullPage?<p>Pointing at <strong>{selected.name}</strong><span> · {selected.city}</span></p>:<><PinIcon/><div><strong>{name}</strong><span>{selected.status==='coming-soon'?'Coming soon':selected.neighborhood}</span></div></>}</div>
         </div>
-        {fullPage?<SelectedLocationCard location={selected}/>:<div className="locations-directory">
+        {fullPage?<SelectedLocationCard location={selected} distances={distances}/>:<div className="locations-directory">
           <div className="locations-branch-list" role="group" aria-label="Choose your BRIM location">
             {branches.map(location=><button type="button" key={location.id} aria-pressed={selected.id===location.id} onClick={()=>choose(location.id)}><span>{shortName(location)}<small>{location.status==='coming-soon'?'Coming soon':location.neighborhood}</small></span><span className="locations-selection-mark" aria-hidden="true">{selected.id===location.id?'✓':'+'}</span></button>)}
           </div>
@@ -293,7 +313,7 @@ export function LocationsShowcase({fullPage=false}:{fullPage?:boolean}) {
           </article>
         </div>}
       </div>
-      {fullPage&&<BranchCarousel branches={visibleBranches} selectedId={selected.id} onSelect={choose}/>}
+      {fullPage&&<BranchCarousel branches={visibleBranches} selectedId={selected.id} onSelect={selectBranch} distances={distances}/>}
       {fullPage&&<p className="locations-sr-only" role="status">{name} selected. {selected.status==='coming-soon'?'Coming soon.':''}</p>}
     </div>
   </section>;

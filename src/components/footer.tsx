@@ -52,7 +52,8 @@ export function Footer() {
               <h2 id="footer-menu-heading" className={styles.groupHeading}>Explore Menu</h2>
               <ul>{menuLinks.map(({ category, label }) => (
                 <li key={category}><a href={`/menu/?category=${category}#menu-browse`}>{label}</a></li>
-              ))}<li><Link href="/big-bite/" prefetch={false}>The Big Bite</Link></li></ul>
+              ))}<li><Link href="/build-a-meal/" prefetch={false}>Build your meal</Link></li>
+                <li><Link href="/big-bite/" prefetch={false}>The Big Bite</Link></li></ul>
             </nav>
             <nav aria-labelledby="footer-useful-heading">
               <h2 id="footer-useful-heading" className={styles.groupHeading}>Useful Links</h2>
@@ -82,7 +83,7 @@ export function Footer() {
           </div>
         </div>
 
-        <p className={styles.wordmark} aria-hidden="true">BRIM.</p>
+        <img className={styles.wordmark} src="/images/brand/brim-logo-large.webp" width="1200" height="523" alt="" loading="lazy" decoding="async" />
 
         <div className={styles.fineprint}>
           <small>© {new Date().getFullYear()} BRIM. All rights reserved.</small>

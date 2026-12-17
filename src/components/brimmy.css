@@ -25,7 +25,7 @@
 .brimmy-launcher:active { box-shadow: 0 0 0 1px #000, 0 3px 8px #0003; }
 .brimmy-launcher[aria-expanded="true"] { visibility: hidden; }
 .brimmy-launcher-copy { position: relative; z-index: 2; min-width: 0; display: block; }
-.brimmy-launcher-copy strong { display: block; font-size: 1.25rem; font-weight: 800; letter-spacing: -.045em; line-height: 1.2; }
+.brimmy-launcher-copy strong { display: block; font-size: 1.25rem; font-weight: 700; letter-spacing: -.045em; line-height: 1.2; }
 .brimmy-launcher-caption { display: flex; align-items: center; gap: 6px; margin-top: 7px; color: #fffc; font-size: .75rem; font-weight: 400; line-height: 1.4; }
 .brimmy-launcher-caption svg { width: 14px; height: 14px; flex-shrink: 0; color: #fff; }
 .brimmy-launcher-mark { position: absolute; z-index: 1; display: block; width: 120px; height: 140px; right: 0; bottom: 4px; }
@@ -87,10 +87,10 @@ body:has([data-cover-visible]) .brimmy-launcher { visibility: hidden; }
 .brimmy-avatar { display: grid; place-items: center; flex-shrink: 0; width: 45px; height: 45px; border-radius: 50%; color: #000; background: #fff; transform: rotate(-5deg); }
 .brimmy-avatar svg { width: 33px; height: 33px; }
 .brimmy-header-copy { min-width: 0; flex: 1; padding-left: 2px; }
-.brimmy-header h2 { font: 400 1.6rem/1.1 var(--font-poster); letter-spacing: .01em; text-transform: uppercase; }
+.brimmy-header h2 { font: 700 1.375rem/1.1 var(--font-display); letter-spacing: -.025em; text-transform: uppercase; }
 .brimmy-header p { margin-top: 4px; color: #fffc; font-size: .75rem; line-height: 1.4; }
 .brimmy-reset, .brimmy-close { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-height: 44px; border: 1px solid #fff6; border-radius: 13px; background: #000; color: #fff; transition: background .18s, color .18s; }
-.brimmy-reset { gap: 7px; padding: 9px 11px; font-size: .8125rem; font-weight: 600; }
+.brimmy-reset { gap: 7px; padding: 9px 11px; font-size: .8125rem; font-weight: 700; }
 .brimmy-reset svg { width: 17px; height: 17px; }
 .brimmy-reset:hover:not(:disabled), .brimmy-close:hover { background: #fff; color: #000; }
 .brimmy-reset:disabled { opacity: .4; }
@@ -103,7 +103,7 @@ body:has([data-cover-visible]) .brimmy-launcher { visibility: hidden; }
 .brimmy-eyebrow { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; color: #000; font-size: .75rem; font-weight: 700; letter-spacing: .045em; text-transform: uppercase; }
 .brimmy-eyebrow svg { width: 12px; height: 12px; }
 .brimmy-hero-copy { position: relative; z-index: 2; align-self: center; padding-block: 16px 18px; }
-.brimmy-welcome h3 { font: 400 2.33rem/1.06 var(--font-poster); letter-spacing: -.012em; }
+.brimmy-welcome h3 { font: 700 1.6875rem/1.14 var(--font-display); letter-spacing: -.025em; }
 .brimmy-welcome h3 > span { display: inline-block; margin-top: 3px; padding: 2px 5px 4px; color: #fff; background: #000; transform: rotate(-2deg); }
 .brimmy-hero-copy > p { margin-top: 10px; color: #000; font-size: .875rem; line-height: 1.55; }
 .brimmy-hero-art { position: relative; display: grid; place-items: center; align-self: center; width: 100%; min-width: 0; aspect-ratio: 1; margin-bottom: 10px; }
@@ -112,11 +112,11 @@ body:has([data-cover-visible]) .brimmy-launcher { visibility: hidden; }
 .brimmy-hero-spark { position: absolute; width: 17%; left: 4%; top: 1%; }
 .brimmy-hello { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; }
 .brimmy-hello p { min-width: 0; font-size: 1rem; line-height: 1.5; }
-.brimmy-hello strong { display: block; color: #000; font-size: 1.1875rem; letter-spacing: -.035em; font-weight: 750; }
+.brimmy-hello strong { display: block; color: #000; font-size: 1.1875rem; letter-spacing: -.035em; font-weight: 700; }
 .brimmy-hello p > span { display: block; margin-top: 3px; color: #000b; font-size: .875rem; }
 .brimmy-hello-mark { display: grid; place-items: center; flex-shrink: 0; width: 39px; height: 39px; border: 1px solid #000; border-radius: 50%; color: #000; background: #fff; transform: rotate(7deg); }
 .brimmy-hello-mark svg { width: 27px; height: 27px; }
-.brimmy-topics-label { display: flex; align-items: center; gap: 12px; margin-top: 18px; margin-bottom: 11px; color: #000b; font-size: .75rem; letter-spacing: .065em; font-weight: 600; text-transform: uppercase; }
+.brimmy-topics-label { display: flex; align-items: center; gap: 12px; margin-top: 18px; margin-bottom: 11px; color: #000b; font-size: .75rem; letter-spacing: .065em; font-weight: 700; text-transform: uppercase; }
 .brimmy-topics-label::after { content: ''; flex: 1; height: 1px; background: #0004; }
 .brimmy-topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .brimmy-topics > button { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 8px; min-height: 104px; padding: 11px; border: 1px solid #0004; border-radius: 13px; background: #fff; color: #000; text-align: left; line-height: 1.4; transition: transform .18s, box-shadow .18s, border-color .18s, background .18s; }
@@ -154,20 +154,20 @@ body:has([data-cover-visible]) .brimmy-launcher { visibility: hidden; }
 .brimmy-card-image img { width: 100%; height: 88px; object-fit: contain; transition: transform .2s; }
 .brimmy-card:hover .brimmy-card-image img { transform: scale(1.06) rotate(-3deg); }
 .brimmy-card-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
-.brimmy-card-copy strong { font-size: 1rem; font-weight: 750; line-height: 1.35; letter-spacing: -.025em; }
+.brimmy-card-copy strong { font-size: 1rem; font-weight: 700; line-height: 1.35; letter-spacing: -.025em; }
 .brimmy-card-copy > span { font-size: 1rem; line-height: 1.6; color: #000b; }
-.brimmy-card-copy > .brimmy-card-meta { padding: 3px 7px; border-radius: 5px; background: #0001; color: #000; font-size: .75rem; font-weight: 600; line-height: 1.3; }
+.brimmy-card-copy > .brimmy-card-meta { padding: 3px 7px; border-radius: 5px; background: #0001; color: #000; font-size: .75rem; font-weight: 700; line-height: 1.3; }
 .brimmy-card-copy > .brimmy-card-cta { display: inline-flex; align-items: center; min-height: 30px; margin-top: 2px; color: #000; text-decoration: underline; text-decoration-color: #0009; text-underline-offset: 4px; font-size: .8125rem; font-weight: 700; }
 .brimmy-card:hover .brimmy-card-cta { text-decoration-color: #000; }
 .brimmy-card-pin { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 42px; border-radius: 11px; color: #000; background: #0001; }
 .brimmy-card-pin svg { width: 22px; height: 22px; }
 .brimmy-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.brimmy-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 13px; border: 1px solid #000; border-radius: 11px; background: #000; color: #fff; font-size: .875rem; font-weight: 600; line-height: 1.5; transition: background .18s; }
+.brimmy-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 13px; border: 1px solid #000; border-radius: 11px; background: #000; color: #fff; font-size: .875rem; font-weight: 700; line-height: 1.5; transition: background .18s; }
 .brimmy-links a:hover { background: #fff; color: #000; }
 .brimmy-links a:nth-child(n+2) { background: #fff; border-color: #0004; color: #000; }
 .brimmy-links a:nth-child(n+2):hover { background: #000; border-color: #000; color: #fff; }
 .brimmy-replies { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.brimmy-replies button { min-height: 44px; padding: 10px 13px; border: 1px solid #0004; border-radius: 12px; background: #fff; color: #000; font-size: .875rem; line-height: 1.5; font-weight: 600; text-align: left; transition: border-color .18s, background .18s; }
+.brimmy-replies button { min-height: 44px; padding: 10px 13px; border: 1px solid #0004; border-radius: 12px; background: #fff; color: #000; font-size: .875rem; line-height: 1.5; font-weight: 700; text-align: left; transition: border-color .18s, background .18s; }
 .brimmy-replies button:hover { border-color: #000; background: #0001; }
 .brimmy-replies button:disabled, .brimmy-topics > button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 
@@ -177,13 +177,13 @@ body:has([data-cover-visible]) .brimmy-launcher { visibility: hidden; }
 .brimmy-composer input { width: 100%; min-width: 0; min-height: 46px; padding: 8px 0; border: 0; border-radius: 0; background: transparent; color: #000; font-size: 1rem; line-height: 1.5; }
 .brimmy-composer input::placeholder { color: #000b; opacity: 1; }
 .brimmy-composer input:focus-visible { outline: none; }
-.brimmy-composer button { flex-shrink: 0; min-width: 65px; min-height: 46px; padding: 10px 15px; border: 1px solid #000; border-radius: 12px; background: #000; color: #fff; font-size: .875rem; font-weight: 750; transition: background .18s, color .18s; }
+.brimmy-composer button { flex-shrink: 0; min-width: 65px; min-height: 46px; padding: 10px 15px; border: 1px solid #000; border-radius: 12px; background: #000; color: #fff; font-size: .875rem; font-weight: 700; transition: background .18s, color .18s; }
 .brimmy-composer button:hover:not(:disabled) { background: #fff; color: #000; }
 .brimmy-composer button:disabled { color: #000b; background: #0001; border-color: #0004; box-shadow: none; }
 .brimmy-composer > p { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 9px; color: #000b; text-align: center; font-size: .75rem; line-height: 1.4; }
 .brimmy-composer > p svg { flex-shrink: 0; width: 15px; height: 15px; color: #000; }
 .brimmy-response-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -4px 0 8px; color: #000b; font-size: .8125rem; }
-.brimmy-response-controls .brimmy-stop { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 72px; min-height: 44px; padding: 8px 11px; border: 1px solid #0004; border-radius: 10px; background: #fff; color: #000; font-size: .875rem; font-weight: 600; box-shadow: none; }
+.brimmy-response-controls .brimmy-stop { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 72px; min-height: 44px; padding: 8px 11px; border: 1px solid #0004; border-radius: 10px; background: #fff; color: #000; font-size: .875rem; font-weight: 700; box-shadow: none; }
 .brimmy-response-controls .brimmy-stop:hover { background: #0001; }
 .brimmy-stop > span { width: 8px; height: 8px; border-radius: 2px; background: currentColor; }
 .brimmy-dialog :focus-visible, .brimmy-launcher:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
@@ -207,7 +207,7 @@ body:has([data-cover-visible]) .brimmy-launcher { visibility: hidden; }
   .brimmy-header { padding: 14px 16px; gap: 10px; }
   .brimmy-conversation { padding: 16px 16px 22px; }
   .brimmy-welcome-intro { min-height: 210px; padding: 17px 17px 12px; }
-  .brimmy-welcome h3 { font-size: clamp(1.65rem, 8.65vw, 2.375rem); }
+  .brimmy-welcome h3 { font-size: clamp(1.125rem, 5.8vw, 1.6875rem); }
   .brimmy-composer { padding: 12px 16px max(12px, env(safe-area-inset-bottom)); }
 }
 @media (max-width: 480px) {
@@ -217,7 +217,7 @@ body:has([data-cover-visible]) .brimmy-launcher { visibility: hidden; }
 }
 @media (max-width: 380px) {
   .brimmy-header { gap: 8px; padding-inline: 13px; }
-  .brimmy-header h2 { font-size: 1.3125rem; }
+  .brimmy-header h2 { font-size: 1.125rem; }
   .brimmy-avatar { width: 40px; height: 42px; }
   .brimmy-header-copy { padding-left: 0; }
   .brimmy-header p { font-size: .75rem; }

@@ -7,7 +7,14 @@ import { BagIcon } from './icons';
 import { OrderButton } from './order-button';
 import './header.css';
 
-const links = [{ href: '/', label: 'Home' }, { href: '/menu/', label: 'Menu' }, { href: '/locations/', label: 'Locations' }, { href: '/franchising/', label: 'Franchising' }, { href: '/contact/', label: 'Contact' }];
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/menu/', label: 'Menu' },
+  { href: '/build-a-meal/', label: 'Build a meal' },
+  { href: '/locations/', label: 'Locations' },
+  { href: '/franchising/', label: 'Franchising' },
+  { href: '/contact/', label: 'Contact' },
+];
 
 export function Header() {
   const pathname = usePathname();

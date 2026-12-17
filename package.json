@@ -5,21 +5,24 @@
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
-    "postbuild": "node scripts/normalise-static-export.cjs",
+    "start": "next start",
+    "build:static": "node scripts/build-static.cjs && node scripts/normalise-static-export.cjs",
     "typecheck": "tsc --noEmit",
-    "test": "node scripts/test-interactions.cjs && node scripts/test-brimmy.cjs && node scripts/test-brimmy-context.cjs"
+    "test": "node scripts/test-interactions.cjs && node scripts/test-brimmy.cjs && node scripts/test-brimmy-context.cjs && node scripts/test-branch-distance.cjs && node scripts/test-enquiries.cjs && node scripts/test-meal-builder.cjs && node scripts/test-media.cjs && node scripts/test-favourites.cjs && node scripts/test-home-branch.cjs && node scripts/test-home-franchise.cjs && node scripts/test-home-activities.cjs && node scripts/test-google-reviews.cjs && node scripts/test-home-story.cjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
     "gsap": "^3.15.1",
     "lenis": "^1.3.30",
     "next": "16.4.6",
+    "nodemailer": "10.6.7",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
     "@types/node": "^22.0.0",
+    "@types/nodemailer": "8.0.2",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "esbuild": "^0.28.2",

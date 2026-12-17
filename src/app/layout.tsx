@@ -17,7 +17,7 @@ export const viewport: Viewport = { themeColor: '#000000', width: 'device-width'
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en-GB">
     <head>
-      <link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossOrigin="anonymous"/>
+      <link rel="preload" href="/fonts/big-john.woff2" as="font" type="font/woff2" crossOrigin="anonymous"/>
       <link rel="preload" href="/fonts/open-sans-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous"/>
     </head>
     <body><Header/><main id="main-content" tabIndex={-1}>{children}</main><Footer/><Brimmy compact/></body>

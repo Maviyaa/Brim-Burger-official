@@ -200,7 +200,7 @@ export function getBrimmyReply(input: string): BrimmyReply {
 
   if (/\b(contact|team|human|person|staff|support|help desk|talk|speak|call|phone|number|whatsapp|feedback|job\w*|career\w*|rabta|baat)\b/.test(query)) {
     return {
-      text: 'The BRIM team can help with questions, feedback and enquiries. Email info@brimburgers.com or use the contact page to prepare an email. For a restaurant question, choose your local branch.',
+      text: 'The BRIM team can help with questions, feedback and enquiries. Email info@brimburgers.com or use the contact form. For a restaurant question, choose your local branch.',
       links: contactLinks,
       actions: [{ label: 'Find my restaurant', prompt: 'Find a BRIM restaurant' }, { label: 'Franchising', prompt: 'Tell me about franchising' }],
     };

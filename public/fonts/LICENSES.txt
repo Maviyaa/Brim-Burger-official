@@ -1,5 +1,14 @@
 BRIM revamp font provenance
 
+Big John and Slim Joe (original 2014 faces)
+Designer: Ion Lucin
+Official project and commercial use statement: https://www.ionlucin.com/bigjohn
+Project download page: https://www.behance.net/gallery/19484739/Big-John-Slim-Joe-FREE-Font
+OTF sources: https://files.fontsme.com/b/78/14078/file/BIG%20JOHN.otf
+             https://files.fontsme.com/b/78/14078/file/Slim%20Joe.otf
+Converted to big-john.woff2 and slim-joe.woff2 using FontTools without changing outlines.
+Copyright (c) 2014 by Ion Lucin. All rights reserved.
+
 Big John PRO Bold and Light
 Designer: Ion Lucin
 Official project: https://www.ionlucin.com/typography/big-john-pro

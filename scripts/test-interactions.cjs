@@ -10,6 +10,9 @@ const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'tmp', 'test-components.cjs');
 fs.mkdirSync(path.dirname(output), { recursive: true });
 buildSync({
+  // This suite also verifies the static host's email fallback. The server
+  // submission path has a dedicated integration suite in test-enquiries.cjs.
+  define: { 'process.env.NEXT_PUBLIC_BRIM_STATIC': '"1"' },
   stdin: {
     contents: [
       "export { MenuExplorer } from './src/components/menu-explorer';",
@@ -124,27 +127,56 @@ try {
   test('Homepage keeps each campaign, its picture and its menu destination in sync', () => {
     const view = renderComponent(CampaignHero);
     const hero = view.getByRole('region', {name:'BRIM favourites'});
-    const check = (image, name, id) => {
-      const picture = hero.querySelector('img[data-show="true"]');
-      assert.equal(picture.getAttribute('src'), '/images/campaign/' + image + '-1536.webp');
+    const products = {
+      Beef: ['menu/oklahoma-onion-smash', 'Oklahoma Onion Smash', 'oklahoma-onion-smash'],
+      Chicken: ['motion/chicken-900', 'The Chicken Run', 'the-chicken-run'],
+      Shakes: ['motion/shake-900', 'Oreo Vanilla Shake', 'oreo-vanilla-shake'],
+    };
+    const control = name => within(hero).getByRole('button', { name });
+    const product = label => hero.querySelector(`img[data-product="${products[label][2]}"]`);
+    const check = label => {
+      const [image, name, id] = products[label];
+      const shown = hero.querySelectorAll('img[data-show="true"][data-product]');
+      assert.equal(shown.length, 1);
+      assert.equal(shown[0], product(label));
+      assert.equal(shown[0].getAttribute('src'), '/images/' + image + '.webp');
+      assert.equal(control(label).getAttribute('aria-pressed'), 'true');
+      assert.equal(hero.querySelectorAll('button[aria-pressed="true"]').length, 1);
+      assert.equal(hero.querySelector('video'), null);
       const target = new URL(view.getByRole('link', {name:'See ' + name + ' on the menu'}).href);
       assert.equal(target.pathname.replace(/\/$/, ''), '/menu');
       assert.equal(target.searchParams.get('item'), id);
     };
-    check('beef', 'The BRIM Burger', 'brim-burger');
-    assert.equal(hero.querySelectorAll('img').length, 1);
-    fireEvent.click(view.getByRole('button', {name:'Next favourite'}));
-    check('beef', 'The BRIM Burger', 'brim-burger');
-    fireEvent.load(hero.querySelector('img[src*="chicken-"]'));
-    check('chicken', 'The Chicken Run', 'the-chicken-run');
-    fireEvent.keyDown(hero, {key:'ArrowRight'});
-    fireEvent.load(hero.querySelector('img[src*="shake-"]'));
-    check('shake', 'Oreo Vanilla Shake', 'oreo-vanilla-shake');
+    check('Beef');
+    assert.equal([...hero.querySelectorAll('svg text')].some(node => node.textContent.trim() === 'BRIM'), false);
+    assert.equal(hero.querySelectorAll('img[data-product]').length, 1);
+    assert.match(product('Beef').getAttribute('srcset'), /oklahoma-onion-smash-480/);
+
+    fireEvent.click(control('Chicken'));
+    const failed = product('Chicken');
+    fireEvent.error(failed);
+    check('Beef');
+    fireEvent.click(control('Chicken'));
+    assert.notEqual(product('Chicken'), failed);
+    fireEvent.keyDown(control('Chicken'), {key:'ArrowRight'});
+    assert.equal(document.activeElement, control('Shakes'));
+    check('Beef');
+    fireEvent.load(product('Shakes'));
+    check('Shakes');
+    // The retried chicken image arrives late and must not replace the newer selection.
+    fireEvent.load(product('Chicken'));
+    check('Shakes');
+    fireEvent.touchStart(hero, {touches:[{clientX:250,clientY:300}]});
+    fireEvent.touchEnd(hero, {changedTouches:[{clientX:220,clientY:140}]});
+    check('Shakes');
     fireEvent.touchStart(hero, {touches:[{clientX:250,clientY:300}]});
     fireEvent.touchEnd(hero, {changedTouches:[{clientX:50,clientY:310}]});
-    check('beef', 'The BRIM Burger', 'brim-burger');
-    fireEvent.click(view.getByRole('button', {name:'Previous favourite'}));
-    check('shake', 'Oreo Vanilla Shake', 'oreo-vanilla-shake');
+    check('Beef');
+    fireEvent.click(control('Shakes'));
+    check('Shakes');
+    fireEvent.keyDown(control('Shakes'), {key:'ArrowLeft'});
+    assert.equal(document.activeElement, control('Chicken'));
+    check('Chicken');
   });
 
   test('Kitchen reels defer media, honour reduced motion and pause offscreen', () => {
@@ -926,6 +958,21 @@ try {
       assert.equal(calls[1].left, -390);
       assert.equal(calls[1].behavior, 'instant');
     } finally { reducedPreference = false; }
+  });
+
+  test('Narrowing the menu keeps the selected category visible without interrupting manual swipes', () => {
+    setUrl('/menu/?category=beef-burgers');
+    const view = renderComponent(MenuExplorer);
+    const rail = view.getByRole('group', { name: 'Menu categories' });
+    const active = rail.querySelector('[aria-pressed="true"]');
+    Object.defineProperties(rail, { clientWidth: { value: 300 }, scrollWidth: { value: 1300 } });
+    Object.defineProperties(active, { offsetLeft: { value: 425 }, offsetWidth: { value: 110 } });
+    const scrolls = [];
+    rail.scrollTo = options => scrolls.push(options);
+    fireEvent.scroll(rail);
+    assert.equal(scrolls.length, 0);
+    fireEvent(window, new window.Event('resize'));
+    assert.deepEqual(scrolls, [{ left: 330, behavior: 'instant' }]);
   });
 
   test('Join us opens Careers while general enquiries remain selectable', () => {

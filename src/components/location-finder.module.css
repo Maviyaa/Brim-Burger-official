@@ -1,0 +1,46 @@
+.finder[data-compact="false"] { display: contents; }
+.finder[data-compact="false"] .note { flex-basis: 100%; }
+.finder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+}
+.finder .locate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 52px;
+  padding: 10px 22px;
+  border: 1px solid var(--ink);
+  border-radius: 30px;
+  color: var(--ink);
+  background: var(--paper);
+  font: 700 .8125rem/1.4 var(--font-body);
+  transition: color .18s, background .18s;
+}
+.finder .locate:hover { background: var(--ink); color: var(--paper); }
+.finder .locate:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.note { font: 400 .8rem/1.55 var(--font-body); color: #555; text-wrap: balance; }
+.note strong { font-weight: 700; color: var(--ink); }
+.finder[data-compact="true"] { align-items: flex-start; margin-top: 5px; gap: 0; }
+.finder[data-compact="true"] .locate {
+  padding: 6px 4px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 0;
+  font-size: .875rem;
+  color: var(--ink);
+  background: var(--paper);
+}
+.finder[data-compact="true"] .locate:hover { text-decoration: underline; text-underline-offset: 4px; }
+.finder[data-compact="true"] .note { padding-inline: 4px; }
+@media (max-width: 760px) {
+  .finder .locate { min-height: 46px; padding-block: 8px; font-size: .8125rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finder .locate { transition: none; }
+}

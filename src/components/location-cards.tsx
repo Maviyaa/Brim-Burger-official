@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Location } from '@/data/locations';
+import { distanceLabel, type BranchDistances } from '@/lib/branch-distance';
 import { FoodImage } from './food-image';
 import { BagIcon, PinIcon } from './icons';
 import { OrderButton } from './order-button';
@@ -15,7 +16,7 @@ function PhoneIcon() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m7 3 3 5-2 2a15 15 0 0 0 6 6l2-2 5 3-1 4C10 22 2 14 3 4l4-1Z" /></svg>;
 }
 
-export function SelectedLocationCard({ location }: { location: Location }) {
+export function SelectedLocationCard({ location, distances = null }: { location: Location; distances?: BranchDistances | null }) {
   const name = shortName(location);
   const open = location.status === 'open';
   function showDetails() {
@@ -26,7 +27,7 @@ export function SelectedLocationCard({ location }: { location: Location }) {
     <div key={location.id} className={styles.previewPhoto}>
       <FoodImage src={location.image} alt="BRIM restaurant" width="640" height="452" sizes="(max-width: 760px) 90vw, (max-width: 1100px) 40vw, 340px" loading="eager" />
       {!open && <span className={styles.soon}>Coming soon</span>}
-      <div className={styles.previewCaption}><h2>{name}</h2><p>{location.neighborhood} · {location.city}</p></div>
+      <div className={styles.previewCaption}><h2>{name}</h2><p>{location.neighborhood} · {location.city}{distances && ` · ${distanceLabel(distances, location.id)}`}</p></div>
     </div>
     {open && <OrderButton branchId={location.id} className={styles.order} aria-label={`Order from BRIM ${name}`}>
       <BagIcon /> Order now
@@ -38,7 +39,9 @@ export function SelectedLocationCard({ location }: { location: Location }) {
   </article>;
 }
 
-export function BranchCarousel({ branches, selectedId, onSelect }: { branches: Location[]; selectedId: string; onSelect: (id: string) => void }) {
+export function BranchCarousel({ branches, selectedId, onSelect, distances = null }: {
+  branches: Location[]; selectedId: string; onSelect: (id: string) => void; distances?: BranchDistances | null;
+}) {
   const rail = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
   const measure = useCallback(() => {
@@ -93,7 +96,7 @@ export function BranchCarousel({ branches, selectedId, onSelect }: { branches: L
           <div className={styles.cardPhoto}>
             <FoodImage src={location.image} alt="BRIM restaurant" width="640" height="452" sizes="(max-width: 600px) 85vw, 440px" loading="lazy" />
             {!open && <span className={styles.soon}>Coming soon</span>}
-            <div className={styles.cardCaption}><h3>{name}</h3><p>{location.neighborhood} · {location.city}</p></div>
+            <div className={styles.cardCaption}><h3>{name}</h3><p>{location.neighborhood} · {location.city}{distances && ` · ${distanceLabel(distances, location.id)}`}</p></div>
             <button type="button" className={styles.photoSelect} aria-label={`Select ${name} on globe`} aria-pressed={selectedId === location.id} onClick={() => onSelect(location.id)} />
           </div>
           <div className={styles.cardBody}>

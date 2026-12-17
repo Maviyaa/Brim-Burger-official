@@ -1,6 +1,40 @@
 # BRIM homepage photography
 
-The carousel uses three campaign images made with the built-in ImageGen tool, using BRIM product cutouts for reference. These are promotional interpretations. The catalogue continues to use the existing menu photography. The 768, 960 and 1536 pixel WebP variants in `public/images/campaign/` are encoded at quality 90 from the original images.
+The homepage opens on the Oklahoma Onion Smash. Visitors can select a product thumbnail, use the arrow keys or swipe between products. Mouse movement shifts the product, floating ingredients and a soft light independently. Hovering over a burger, tapping it or activating its Layers button reveals its ingredients. Escape closes the preview. With reduced motion enabled, the Layers button works without animation or automatic hover. Video playback is confined to the kitchen section below the banner.
+
+## Banner photography
+
+The full products and the 144 × 112 thumbnails in `public/images/hero/thumbs/` use original BRIM cutouts. The floating ingredients were generated with the built-in ImageGen tool. The transparent sheet was split into 256 × 256 WebP files in `public/images/hero/ingredients/`. The jalapeño was omitted because none of the three selected products lists it.
+
+| Product | Image in `public/images/` | Decorative files |
+| --- | --- | --- |
+| Oklahoma Onion Smash | `menu/oklahoma-onion-smash.webp` | `onion.webp`, `pickle.webp`, `cheese.webp` |
+| The Chicken Run | `motion/chicken-900.webp` | `tomato.webp`, `cheese.webp`, `lettuce.webp` |
+| Oreo Vanilla Shake | `motion/shake-900.webp` | `cookie.webp`, `cream.webp`, `crumbs.webp` |
+
+<details>
+<summary>ImageGen prompt for the ingredient sheet</summary>
+
+> Use case: ads-marketing. Create one square transparent sprite sheet for a burger restaurant website. Arrange exactly 9 isolated real food photography cutouts on a precise invisible 3 by 3 grid with equally sized square cells. Center one subject per cell with wide transparent gutters all around. Every item fits inside the middle 76% of its own cell. No lines, no text, no floor, no cast shadows, pure transparent alpha. Top row from left to right: a single thin purple red onion ring on an angle with a large empty hole; a thick juicy ridged green dill pickle chip with visible seeds at a three-quarter angle; a thin orange cheddar cheese square with one corner gently curled over. Middle row: one small piece of bright green ruffled lettuce leaf; one juicy red tomato cross-section slice in oblique perspective; a single sliced green jalapeño ring with a few seeds. Bottom row: a half of a broken chocolate sandwich cookie with white cream filling, no logo; a fluffy swirl of whipped cream without a container; a little cluster of three dark chocolate cookie crumbs. Each item is frozen in mid-air. Premium fresh macro advertising photos, directional studio light from top left, realistic surface texture, delicious saturated natural colors, all shapes in full focus with crisp clean edges. Keep the items evenly spaced and entirely separate with transparent space between rows and columns. No extra objects, no watermark.
+
+</details>
+
+## Burger layers
+
+The four pieces load on first interaction. The full photograph stays visible until all four are ready. The Chicken Run uses the existing `public/images/assembly/chicken-*` assets. For the Oklahoma Onion Smash, the built-in ImageGen tool used `public/images/menu/oklahoma-onion-smash.webp` as the product reference. Both expanded views are illustrations and can differ slightly from the product photos.
+
+The new files are `public/images/assembly/oklahoma-{crown,upper-patty,lower-patty,base}-{480,900}.webp`. The original 1024 × 1536 transparent sheet was sliced across its full width at y/height pairs 30/410, 477/328, 849/320 and 1208/298. Each piece was resized to 480 and 900 pixels wide and encoded as WebP at quality 87 and alpha quality 96.
+
+<details>
+<summary>ImageGen prompt for the Oklahoma Onion Smash</summary>
+
+> Use case: ads-marketing. Use the provided BRIM Oklahoma Onion Smash photo as the exact product reference. Create a tall portrait transparent PNG sprite sheet of that same burger carefully disassembled into FOUR horizontal layers with very clear transparent gaps between them. This is for an interactive restaurant homepage. Real premium commercial food photography, same front-on side view at bun level, camera just slightly above each ingredient so a hint of the top face is visible, perfectly centered. Keep the same bun shape, flame-browned craggy patty texture, warm rich colours, sesame seeds, yellow mustard, sliced gherkins, melted cheese, lettuce and glossy caramelised browned onions. Each layer is a separate isolated food cutout. All four rows must be entirely separated by generous empty TRANSPARENT space. Top to bottom in this exact order: (1) the glossy domed golden seeded brioche bun top, yellow mustard at its bottom edge, two thin green gherkin slices peeking out. (2) one thin wide browned smashed beef patty, a square of melted orange American cheese drooping at front and glossy caramelised dark brown onion strands on top of the cheese. (3) a second single wide irregular grilled smash beef patty, different from the first, with a melted American cheese slice and a few grilled onion slivers. (4) a single golden toasted bottom bun heel with creamy pale-orange burger sauce and one thin ruffled green lettuce leaf sitting on it. No tomato. Each layer individually centered in its own quarter of the canvas with equal width and scale and zero rotation, left and right clear margins. Make each fill 87% of the canvas width. Keep all four pieces centered vertically in their respective rows. Absolutely no touching or connection between food layers. Leave clear space through the entire width between the rows. No lettering, lines, numbers, plate, floating crumbs, checkerboard, scenery or cast shadow. Transparent alpha around every piece.
+
+</details>
+
+## Earlier campaign images
+
+The original campaign set below used BRIM product cutouts as references for promotional images made with ImageGen. The catalogue continues to use the existing menu photography.
 
 | Subject | Product reference | Files |
 | --- | --- | --- |

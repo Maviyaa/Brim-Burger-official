@@ -3,66 +3,63 @@ import { CampaignHero } from '@/components/campaign-hero';
 import { Favourites } from '@/components/favourites';
 import { KitchenReels } from '@/components/kitchen-reels';
 import { MenuRibbon } from '@/components/menu-ribbon';
-import { ArrowIcon, PinIcon } from '@/components/icons';
-import { OrderButton } from '@/components/order-button';
-import { openLocations } from '@/data/locations';
+import { HomeMeal } from '@/components/home-meal';
+import { HomeBranchFinder } from '@/components/home-branch-finder';
+import { HomeFranchise } from '@/components/home-franchise';
+import { HomeStory } from '@/components/home-story';
+import { HomeGallery } from '@/components/home-gallery';
+import { HomeReviews } from '@/components/home-reviews';
+import { ArrowIcon } from '@/components/icons';
 import styles from './home.module.css';
 
-const social = [
-  ['stripes', 'A BRIM cheeseburger held up against our stripes'],
-  ['fries', 'Two cups of golden seasoned fries'],
-  ['feast', 'Burgers, loaded fries, onion rings and hot dogs to share'],
-  ['caramel', 'A shake with whipped cream and biscuit crumbs'],
-  ['sundae', 'Chocolate brownie and ice cream'],
+const standards = [
+  {
+    name: 'The smash', href: '/#on-the-grill',
+    copy: 'We press the beef straight onto a hot griddle for a deep crust and crisp edges.',
+    icon: 'M6 40h52M11 48h42M9 33h46l-3-8H12l-3 8Zm13-8V14a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v11M16 55h32',
+  },
+  {
+    name: 'House sauces', href: '/menu/?item=brim-burger',
+    copy: 'The BRIM Burger gets both our Burger Sauce and Signature Sauce in a seeded brioche bun.',
+    icon: 'M16 26c0-8 8-7 8-12h16c0 5 8 4 8 12v26c0 4-3 6-6 6H22c-3 0-6-2-6-6V26ZM26 14l4-10h4l4 10M16 27h32M16 49h32M32 32c-2 3-5 5-5 8a5 5 0 0 0 10 0c0-3-3-5-5-8Z',
+  },
+  {
+    name: '100% halal', href: '/locations/#fully-halal',
+    copy: 'Every branch serves a fully halal menu, with hand-slaughtered meat and no alcohol on site.',
+    icon: 'M32 5c7 5 15 8 23 9v14c0 14-8 24-23 31C17 52 9 42 9 28V14c8-1 16-4 23-9Zm-11 26 8 8 15-17',
+  },
 ];
-const instagram = 'https://www.instagram.com/brimburgers/';
+
+function WhyBrim() {
+  return <section className={styles.why} aria-labelledby="why-heading" id="why-brim">
+    <div>
+      <h2 id="why-heading">Why<br/> BRIM?</h2>
+      {standards.map(({ name, copy, href, icon }) => <Link key={name} href={href} prefetch={false}>
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d={icon}/>
+        </svg>
+        <h3>{name} <ArrowIcon/></h3>
+        <p>{copy}</p>
+      </Link>)}
+    </div>
+  </section>;
+}
 
 export default function Home() {
+  const liveReviews = process.env.NEXT_PUBLIC_BRIM_STATIC !== '1' &&
+    Boolean(process.env.GOOGLE_PLACES_API_KEY?.trim() && process.env.GOOGLE_PLACES_HEMEL_ID?.trim());
+
   return <div className={styles.home} data-brimmy-quiet="">
     <CampaignHero/>
     <MenuRibbon/>
     <Favourites/>
-
     <KitchenReels/>
-
-    <section className={styles.find} id="find-your-brim" aria-labelledby="branch-heading">
-      <div>
-        <p className={styles.script}>Your local spot</p>
-        <h2 id="branch-heading">Find a BRIM.</h2>
-        <p>From Hemel Hempstead to Edinburgh. Pick your branch for directions, restaurant details and online orders.</p>
-        <OrderButton className={styles.action}><PinIcon/> Order from a branch</OrderButton>
-      </div>
-      <div className={styles.branchList}>
-        {openLocations.map(location => <Link key={location.id} prefetch={false} href={`/locations/?branch=${location.id}#branch-details`}>
-          <span>{location.name.replace(/^Brim /, '')}</span>
-          <small>{location.neighborhood}</small><ArrowIcon/>
-        </Link>)}
-      </div>
-    </section>
-
-    <section className={styles.social} aria-labelledby="social-heading">
-      <div className={styles.socialTop}>
-        <h2 id="social-heading">Caught at BRIM.</h2>
-        <a href={instagram} target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="23" height="23" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.6" r=".45"/>
-          </svg>@brimburgers <ArrowIcon/>
-        </a>
-      </div>
-      <div className={styles.gallery}>
-        {social.map(([photo, alt]) => <div key={photo}>
-          <img src={`/images/campaign/${photo}.webp`} alt={alt} width="1024" height="683" loading="lazy" decoding="async"/>
-        </div>)}
-      </div>
-    </section>
-
-    <section className={styles.franchise} aria-labelledby="franchise-heading">
-      <img src="/images/locations/store-exterior-1280.webp" alt="Illuminated BRIM storefront" width="1280" height="905" loading="lazy"/>
-      <div>
-        <h2 id="franchise-heading">Open your own BRIM.</h2>
-        <p>Bring our burgers to your neighbourhood.</p>
-        <Link href="/franchising/" className={styles.action}>Explore franchising <ArrowIcon/></Link>
-      </div>
-    </section>
+    <WhyBrim/>
+    <HomeMeal/>
+    <HomeBranchFinder/>
+    <HomeReviews live={liveReviews}/>
+    <HomeGallery/>
+    <HomeStory/>
+    <HomeFranchise/>
   </div>;
 }

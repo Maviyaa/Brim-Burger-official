@@ -1,0 +1,41 @@
+.reviews {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 7vw;
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: 0 var(--gutter) var(--space);
+}
+.reviews::before { content: ''; grid-column: 1/-1; border-top: 1px solid #bbb; }
+.info h2 { font: 700 clamp(34px,4.15vw,70px)/1.045 var(--font-display); letter-spacing: -.035em; text-transform: uppercase; }
+.info p { font-size: clamp(16px,1.2vw,20px); margin-top: 17px; }
+.info a { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; min-height: 44px; font-size: .93rem; }
+.info svg { transform: rotate(-35deg); width: 19px; }
+.feature { position: relative; padding-left: clamp(46px,6vw,100px); }
+.feature::before { content: '“'; font: 700 clamp(90px,10vw,168px)/.9 Georgia,serif; position: absolute; top: -4px; left: 0; }
+.review { animation: slide .35s ease both; overflow-wrap: anywhere; }
+.review blockquote { font: 700 clamp(22px,2.12vw,38px)/1.35 var(--font-body); margin: 0 0 14px; letter-spacing: -.025em; min-height: 2.7em; white-space: pre-line; }
+.review blockquote[data-live='true'] { font: 500 clamp(16px,1.25vw,20px)/1.6 var(--font-body); letter-spacing: normal; }
+.byline, .byline a, .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.byline { margin-bottom: 14px; font-size: .9rem; }
+.byline a { font-weight: 700; }
+.byline img, .controls button { border-radius: 50%; }
+.credit, .note { color: #555; font: 400 14px/1.5 var(--font-body); }
+.credit { text-decoration: underline; text-underline-offset: 4px; }
+.credit span { white-space: nowrap; font-family: Arial, sans-serif; }
+.note { margin-top: 16px; }
+.info a:hover, .byline a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.controls { margin-top: 22px; gap: 16px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.controls button { border: 1px solid; width: 44px; height: 44px; display: grid; place-items: center; background: white; }
+.controls button:hover { background: black; color: white; }
+.controls button:first-child svg { transform: rotate(180deg); }
+.controls svg { width: 20px; }
+@keyframes slide { from { opacity: .5; transform: translateX(9px); } }
+@media (max-width: 800px) {
+  .reviews { grid-template-columns: 100%; gap: 25px; }
+  .info h2 { font-size: min(9.5vw,56px); }
+  .info p { margin-top: 12px; }
+  .feature { padding-left: 36px; }
+  .feature::before { font-size: 66px; }
+}

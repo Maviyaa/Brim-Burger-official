@@ -6,13 +6,53 @@ import { menuCategories, menuItems, type MenuItem } from '@/data/menu';
 import { FoodImage } from './food-image';
 import { PinIcon, Star } from './icons';
 import { OrderButton } from './order-button';
+import { mealPart } from '@/lib/meal';
 import styles from './menu-explorer.module.css';
 
 const browseCategories = [
   { id: 'all', name: 'Everything', image: '' },
+  { id: 'saved', name: 'My favourites', image: '' },
   { id: 'burgers', name: 'Burgers', image: '/images/menu/oklahoma-onion-smash.webp' },
   ...menuCategories,
 ];
+
+const savedKey = 'brim.saved-menu-items.v1';
+function readSaved(): string[] {
+  try {
+    const ids: unknown = JSON.parse(window.localStorage.getItem(savedKey) || '[]');
+    return Array.isArray(ids) ? menuItems.filter(item => ids.includes(item.id)).map(item => item.id) : [];
+  } catch {
+    return [];
+  }
+}
+
+function Heart({ filled = false }: { filled?: boolean }) {
+  return <svg viewBox="0 0 24 24" width="21" height="21" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 21 3.9 13C-2.2 6.4 6.6-.8 12 5.6 17.4-.8 26.2 6.4 20.1 13Z" />
+  </svg>;
+}
+
+// Short flavour notes drawn from the menu descriptions. Full details stay available on tap.
+const highlights: Record<string, string> = {
+  'brim-burger': 'Double cheese · Gherkins · Signature sauce',
+  'the-meltdown': 'Hot cheese sauce · Onion · Brioche',
+  'fiery-brimstone': 'Jalapeños · Double cheese · Habañero',
+  'smashed-shrooms': 'Grilled mushrooms · Onions · Cheese',
+  'oklahoma-onion-smash': 'Smashed onions · Gherkins · Mustard',
+  'bbq-rasher': 'Bacon · Onion rings · BBQ sauce',
+  'brim-maniac': 'Five cheese layers · Chilli jam · Turkey bacon',
+  'hawaiian-heaven': 'Grilled pineapple · Turkey rashers',
+  'the-chicken-run': 'Breaded chicken · Monterey Jack · Lettuce',
+  'chicken-meltdown': 'Hot cheese sauce · Chicken · Brioche',
+  'chipotle-chicken': 'Jalapeños · Chipotle glaze · Cheese',
+  'veggie-burger': 'Plant-based patty · Lettuce · Onion',
+  'big-juicy-sando': 'Beef patties · Cheddar · Mushrooms',
+  'the-hot-smoke-sando': 'Cheddar · Smokey BBQ · Jalapeños',
+  'brim-sando': 'Breaded chicken · Cheese · Spring onions',
+  'commando-fries': 'Hot cheese · Wild West sauce · Crispy onions',
+  'dynamite-fries': 'Jalapeños · Hot cheese · Crispy onions',
+  'loaded': 'Beef patty · Hot cheese · Chives',
+};
 
 const shortNames: Record<string, string> = {
   'wings-tenders': 'Wings & tenders',
@@ -45,6 +85,7 @@ function AllergenGuide() {
 }
 
 function ProductDetail({ item, onClose }: { item: MenuItem; onClose: () => void }) {
+  const part = mealPart(item);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const category = menuCategories.find((entry) => entry.id === item.categoryId)!;
 
@@ -78,6 +119,7 @@ function ProductDetail({ item, onClose }: { item: MenuItem; onClose: () => void 
         {item.price && <p className={styles.price}>{item.price}</p>}
         <div className={styles.actions}>
           <OrderButton className={styles.orderButton}>Order now <Arrow /></OrderButton>
+          {part && <Link className={styles.locationLink} prefetch={false} href={`/build-a-meal/?${part}=${item.id}`}>Make it a meal <Arrow /></Link>}
           <Link href="/locations/" className={styles.locationLink}><PinIcon /> Find your BRIM</Link>
         </div>
         <p className={styles.detailNote}>Check prices, availability and allergens with your local BRIM before ordering. <AllergenGuide /></p>
@@ -88,6 +130,8 @@ function ProductDetail({ item, onClose }: { item: MenuItem; onClose: () => void 
 
 export function MenuExplorer() {
   const [category, setCategory] = useState('all');
+  const [saved, setSaved] = useState<string[]>([]);
+  const [temporary, setTemporary] = useState(false);
   const [search, setSearch] = useState('');
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const browseRef = useRef<HTMLElement>(null);
@@ -96,12 +140,31 @@ export function MenuExplorer() {
   const [railEdges, setRailEdges] = useState({ start: true, end: false });
 
   useEffect(() => {
+    const sync = () => setSaved(readSaved());
+    sync();
+    function onStorage(e: StorageEvent) {
+      if (e.key === savedKey || e.key === null) sync();
+    }
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  function toggleSaved(id: string) {
+    const next = saved.includes(id) ? saved.filter(entry => entry !== id) : [...saved, id];
+    setSaved(next);
+    try {
+      window.localStorage.setItem(savedKey, JSON.stringify(next));
+      setTemporary(false);
+    } catch { setTemporary(true); }
+  }
+
+  useEffect(() => {
     function syncMenu() {
       const params = new URLSearchParams(window.location.search);
       const requested = params.get('category');
       const item = menuItems.find(entry => entry.id === params.get('item')) ?? null;
       const filter = browseCategories.find(entry => entry.id === requested)?.id;
-      setCategory(filter && (!item || matchesCategory(item, filter)) ? filter : item?.categoryId ?? 'all');
+      setCategory(filter && (!item || matchesCategory(item, filter) || (filter === 'saved' && readSaved().includes(item.id))) ? filter : item?.categoryId ?? 'all');
       setSelectedItem(item);
     }
     syncMenu();
@@ -115,26 +178,29 @@ export function MenuExplorer() {
     function updateEdges() {
       if (rail) setRailEdges({ start: rail.scrollLeft <= 2, end: rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2 });
     }
-    updateEdges();
+    // Wider labels or a narrower viewport can move the selection off screen.
+    // Reposition only after a layout change, never while the user is swiping.
+    function fitSelection() {
+      const active = rail?.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!rail || !active) return;
+      const left = active.offsetLeft;
+      if (left < rail.scrollLeft || left + active.offsetWidth > rail.scrollLeft + rail.clientWidth) {
+        rail.scrollTo?.({ left: left - (rail.clientWidth - active.offsetWidth) / 2, behavior: 'instant' });
+      }
+      updateEdges();
+    }
+    fitSelection();
     rail.addEventListener('scroll', updateEdges, { passive: true });
-    window.addEventListener('resize', updateEdges);
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updateEdges);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fitSelection);
+    if (!observer) window.addEventListener('resize', fitSelection);
     observer?.observe(rail);
+    document.fonts?.addEventListener('loadingdone', fitSelection);
     return () => {
       rail.removeEventListener('scroll', updateEdges);
-      window.removeEventListener('resize', updateEdges);
+      window.removeEventListener('resize', fitSelection);
+      document.fonts?.removeEventListener('loadingdone', fitSelection);
       observer?.disconnect();
     };
-  }, []);
-
-  useEffect(() => {
-    const rail = categoryRail.current;
-    const active = rail?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!rail || !active) return;
-    const left = active.offsetLeft;
-    if (left < rail.scrollLeft || left + active.offsetWidth > rail.scrollLeft + rail.clientWidth) {
-      rail.scrollTo?.({ left: left - (rail.clientWidth - active.offsetWidth) / 2, behavior: 'instant' });
-    }
   }, [category]);
 
   function revealResults() {
@@ -189,12 +255,12 @@ export function MenuExplorer() {
   const visibleItems = useMemo(() => {
     const words = normalise(search.trim()).split(/\s+/);
     return menuItems.filter((item) => {
-      if (!matchesCategory(item, category)) return false;
+      if (category === 'saved' ? !saved.includes(item.id) : !matchesCategory(item, category)) return false;
       const categoryName = menuCategories.find((entry) => entry.id === item.categoryId)?.name ?? '';
       const phrase = normalise([item.name, item.description, categoryName].join(' '));
       return words.every((word) => phrase.includes(word));
     });
-  }, [category, search]);
+  }, [category, search, saved]);
   const selectedCategory = browseCategories.find((item) => item.id === category)!;
 
   return <div className={styles.page}>
@@ -203,6 +269,7 @@ export function MenuExplorer() {
         className={styles.heroImage} fetchPriority="high" sizes="(max-width: 680px) 100vw, (min-width: 1640px) 1050px, 65vw" />
       <div className={styles.shell}>
         <h1>The <span>menu.</span></h1>
+        <Link className={styles.build} href="/build-a-meal/">Build your meal <Arrow /></Link>
       </div>
     </header>
 
@@ -213,9 +280,9 @@ export function MenuExplorer() {
           {browseCategories.map(item => <button type="button" key={item.id} className={styles.categoryButton}
             aria-label={item.name} aria-pressed={category === item.id} onClick={() => chooseCategory(item.id)}>
             <span className={styles.categoryImage}>
-              {item.image ? <FoodImage src={item.image} alt="" width="120" height="68" sizes="105px" /> : <Star />}
+              {item.id === 'saved' ? <Heart filled={saved.length > 0}/> : item.image ? <FoodImage src={item.image} alt="" width="120" height="68" sizes="105px" /> : <Star />}
             </span>
-            <span>{shortNames[item.id] ?? item.name}</span>
+            <span>{shortNames[item.id] ?? item.name}{item.id === 'saved' && saved.length > 0 ? ` (${saved.length})` : ''}</span>
           </button>)}
         </div>
         <button type="button" className={styles.railArrow} aria-label="More menu categories" disabled={railEdges.end} onClick={() => scrollCategories(1)}><Arrow /></button>
@@ -241,6 +308,7 @@ export function MenuExplorer() {
         </div>
       </div>
 
+      {temporary && <p role="status" className={styles.storageNote}>This browser can only keep favourites until you leave the page.</p>}
       {visibleItems.length ? <div className={styles.productGrid}>
         {visibleItems.map((item, index) => {
           const itemCategory = menuCategories.find((entry) => entry.id === item.categoryId)!;
@@ -250,7 +318,11 @@ export function MenuExplorer() {
                 sizes="(max-width: 580px) 100vw, (max-width: 970px) 56vw, (max-width: 1500px) 37vw, 550px"
                 loading={index < 3 ? 'eager' : 'lazy'} />
               {item.badge && <span className={styles.badge}>{item.badge}</span>}
+              {highlights[item.id] && <span className={styles.flavour} aria-hidden="true">{highlights[item.id]}</span>}
             </div>
+            <button type="button" className={styles.save} aria-pressed={saved.includes(item.id)} aria-label={`Favourite ${item.name}`} onClick={() => toggleSaved(item.id)}>
+              <Heart filled={saved.includes(item.id)} />
+            </button>
             <div className={styles.productCopy}>
               <p className={styles.kicker} data-menu-category>{itemCategory.name}</p>
               <h3>{item.name}</h3>
@@ -263,7 +335,9 @@ export function MenuExplorer() {
           </article>;
         })}
       </div> : <div className={styles.empty}>
-        <Star /><h3>No bites found.</h3><p>Try another ingredient or explore the full menu.</p>
+        {category === 'saved' && !saved.length
+          ? <><Heart /><h3>No favourites yet.</h3><p>Tap the heart on a dish to keep it here on this device.</p></>
+          : <><Star /><h3>No bites found.</h3><p>Try another ingredient or explore the full menu.</p></>}
         <button type="button" className={styles.darkButton} onClick={() => { setSearch(''); chooseCategory('all'); searchInput.current?.focus(); }}>Show everything <Arrow /></button>
       </div>}
 

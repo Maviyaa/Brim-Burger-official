@@ -1,0 +1,14 @@
+{
+  "credit": "Solar System Scope / INOVE; day texture distributed by three.js authors",
+  "attribution": "https://www.solarsystemscope.com/textures/",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "files": {
+    "earth-day.webp": "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_day_4096.jpg",
+    "earth-clouds.webp": "https://www.solarsystemscope.com/textures/download/2k_earth_clouds.jpg",
+    "earth-water.webp": "https://www.solarsystemscope.com/textures/download/2k_earth_specular_map.tif",
+    "earth-night.webp": "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_night_4096.jpg",
+    "earth-relief.webp": "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_bump_roughness_clouds_4096.jpg"
+  },
+  "changes": "Day map converted to WebP; cloud and specular maps resized to 1024 pixels wide; night and packed relief maps resized to 2048 pixels wide. All converted to WebP. Perspective, terrain shading and a separate cloud sphere are applied in the renderer.",
+  "note": "Textures are hosted locally. Satellite composites are decorative and do not represent current weather or live Earth conditions."
+}

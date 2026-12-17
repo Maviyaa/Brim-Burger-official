@@ -5,36 +5,40 @@ import { createPortal } from 'react-dom';
 import { openLocations, type Location } from '@/data/locations';
 import { ordering } from '@/data/ordering';
 import { ArrowIcon, PinIcon } from './icons';
+import { LocationFinder, useLocationFinder } from './location-finder';
+import { distanceLabel, nearestFirst } from '@/lib/branch-distance';
 import styles from './order-button.module.css';
 
 type OrderButtonProps = {
   children: ReactNode;
   className?: string;
   branchId?: string;
+  itemName?: string;
   'aria-label'?: string;
 };
 
-export function OrderButton({ children, branchId, ...props }: OrderButtonProps) {
+export function OrderButton({ children, branchId, itemName, ...props }: OrderButtonProps) {
   const [open, setOpen] = useState(false);
   return <>
     <button {...props} type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>{children}</button>
-    {open && createPortal(<OrderDialog branchId={branchId} onClose={() => setOpen(false)} />, document.body)}
+    {open && createPortal(<OrderDialog branchId={branchId} itemName={itemName} onClose={() => setOpen(false)} />, document.body)}
   </>;
 }
 
 const shortName = (branch: Location) => branch.name.replace(/^Brim /, '');
 const normalise = (text: string) => text.toLowerCase().replace(/\s+/g, '');
 
-function OrderDialog({ branchId, onClose }: { branchId?: string; onClose: () => void }) {
+function OrderDialog({ branchId, itemName, onClose }: { branchId?: string; itemName?: string; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const titleId = useId();
   const [query, setQuery] = useState('');
   const [branch, setBranch] = useState(() => openLocations.find(item => item.id === branchId));
-  const matches = openLocations.filter(item =>
+  const finder = useLocationFinder();
+  const matches = nearestFirst(openLocations.filter(item =>
     normalise([item.name, item.city, item.neighborhood, item.address].join(' ')).includes(normalise(query))
-  );
+  ), finder.distances);
   const links = branch && ordering[branch.id];
 
   useLayoutEffect(() => {
@@ -52,7 +56,9 @@ function OrderDialog({ branchId, onClose }: { branchId?: string; onClose: () => 
     dialog.current!.scrollTop = 0;
   }, [branch]);
 
-  return <dialog ref={dialog} aria-labelledby={titleId} className={styles.dialog} onClose={onClose}
+  return <dialog ref={dialog} aria-labelledby={titleId} className={styles.dialog}
+    onCancel={event => event.stopPropagation()}
+    onClose={event => { event.stopPropagation(); onClose(); }}
     data-lenis-prevent onKeyDown={event => event.stopPropagation()}
     onClick={event => {
       event.stopPropagation();
@@ -67,6 +73,7 @@ function OrderDialog({ branchId, onClose }: { branchId?: string; onClose: () => 
         <h2 ref={title} tabIndex={-1} id={titleId}>{branch ? shortName(branch) : 'Pick your BRIM'}</h2>
       </div>
       <div className={styles.body}>
+        {itemName && <p className={styles.item}>Look for <strong>{itemName}</strong> on your branch’s menu. Availability varies by branch.</p>}
         {branch ? <>
           <div className={styles.address}>
             <p>{branch.address}</p>
@@ -94,10 +101,14 @@ function OrderDialog({ branchId, onClose }: { branchId?: string; onClose: () => 
             <input ref={search} aria-label="Search branches by town or postcode" type="search" placeholder="Town or branch postcode" value={query}
               onChange={event => setQuery(event.target.value)} autoComplete="off" />
           </label>
+          <LocationFinder finder={finder} compact nearest={matches.length ? 'Nearest first' : undefined} />
           <p className="visually-hidden" role="status">{matches.length} {matches.length === 1 ? 'branch' : 'branches'} found</p>
           <div className={styles.branches}>
-            {matches.map(item => <button key={item.id} type="button" onClick={() => setBranch(item)}>
-              <span><strong>{shortName(item)}</strong><small>{item.address}</small></span><ArrowIcon />
+            {matches.map(item => <button key={item.id} type="button" onClick={() => {
+              if (finder.pending || finder.error) finder.clear();
+              setBranch(item);
+            }}>
+              <span><strong>{shortName(item)}{finder.distances && <span className={styles.distance}>{distanceLabel(finder.distances, item.id)}</span>}</strong><small>{item.address}</small></span><ArrowIcon />
             </button>)}
             {!matches.length && <div className={styles.empty}>
               <p>No matching branch. Try a town or the first part of a branch postcode.</p>

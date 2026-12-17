@@ -1,12 +1,13 @@
 .location-studio.locations-showcase { padding: 44px 0 48px; background: var(--paper); color: var(--ink); }
 .location-studio .locations-showcase-inner { width: min(100%, 1160px); padding-inline: clamp(22px, 3.4vw, 40px); }
 .location-studio .locations-showcase-heading { display: block; text-align: center; margin-bottom: 32px; }
-.location-studio .locations-kicker { color: var(--ink); font-size: .6875rem; font-weight: 800; letter-spacing: .32em; line-height: 1.8; text-transform: uppercase; }
-.location-studio .locations-showcase-heading .locations-showcase-title { margin: 12px 0 0; font: 400 clamp(58px, 6.5vw, 106px)/1.03 var(--font-poster); letter-spacing: -.012em; }
-.locations-status-filter { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; margin-top: 26px; padding: 5px; border: 1px solid #aaa; border-radius: 30px; background: var(--paper); box-shadow: 0 3px 9px #00000004; }
-.locations-status-filter > button { min-height: 40px; padding: 9px 21px; border: 0; border-radius: 24px; background: transparent; color: #444; font-size: .8125rem; font-weight: 600; line-height: 1.4; transition: background .2s, color .2s; }
+.location-studio .locations-kicker { color: var(--ink); font-size: .6875rem; font-weight: 700; letter-spacing: .32em; line-height: 1.8; text-transform: uppercase; }
+.location-studio .locations-showcase-heading .locations-showcase-title { margin: 12px 0 0; font: 700 clamp(48px, 6.15vw, 90px)/1.06 var(--font-display); letter-spacing: -.025em; }
+.locations-finder-tools { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 26px; }
+.locations-status-filter { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 5px; border: 1px solid #aaa; border-radius: 30px; background: var(--paper); box-shadow: 0 3px 9px #00000004; }
+.locations-status-filter > button { min-height: 40px; padding: 9px 21px; border: 0; border-radius: 24px; background: transparent; color: #444; font-size: .8125rem; font-weight: 700; line-height: 1.4; transition: background .2s, color .2s; }
 .locations-status-filter > button:hover { color: var(--ink); background: #eee; }
-.locations-status-filter > button[aria-pressed="true"] { color: var(--paper); background: var(--ink); font-weight: 800; }
+.locations-status-filter > button[aria-pressed="true"] { color: var(--paper); background: var(--ink); font-weight: 700; }
 .location-studio .locations-atlas { grid-template-columns: minmax(195px, .92fr) minmax(280px, 1.65fr) minmax(270px, 1.12fr); gap: 25px; align-items: center; }
 .locations-sidebar { align-self: center; min-width: 0; padding-bottom: 45px; }
 .locations-sidebar-label { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 13px; color: #555; font-size: .6875rem; font-weight: 700; letter-spacing: .18em; line-height: 1.5; text-transform: uppercase; }
@@ -19,7 +20,7 @@
 .locations-studio-branches > button[aria-pressed="true"] :is(.locations-branch-number, .locations-branch-name small) { color: var(--paper); }
 .locations-branch-name { flex: 1; min-width: 0; }
 .locations-branch-name strong { display: block; font-size: .9375rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.35; text-wrap: balance; }
-.locations-branch-name small { display: block; margin-top: 1px; color: #555; font-size: .75rem; line-height: 1.4; }
+.locations-branch-name small { display: block; margin-top: 1px; color: #555; font-size: .75rem; font-weight: 400; line-height: 1.4; }
 .locations-branch-pointer { display: none; flex-shrink: 0; color: currentColor; font-size: 19px; }
 .locations-studio-branches > button[aria-pressed="true"] .locations-branch-pointer { display: block; }
 .location-studio .locations-globe-panel { position: static; top: auto; display: flex; flex-direction: column; min-width: 0; }
@@ -56,8 +57,8 @@
   .location-studio.locations-showcase { padding-block: 38px 34px; }
   .location-studio .locations-showcase-heading { margin-bottom: 26px; }
   .location-studio .locations-kicker { max-width: 330px; margin-inline: auto; font-size: .625rem; letter-spacing: .2em; }
-  .location-studio .locations-showcase-heading .locations-showcase-title { margin-top: 12px; font-size: clamp(35px, 9.1vw, 62px); }
-  .locations-status-filter { margin-top: 23px; }
+  .location-studio .locations-showcase-heading .locations-showcase-title { margin-top: 12px; font-size: clamp(27px, 9vw, 62px); }
+  .locations-finder-tools { margin-top: 23px; }
   .locations-status-filter > button { padding-inline: 16px; font-size: .75rem; min-height: 36px; }
   .location-studio .locations-atlas { grid-template-columns: minmax(0, 1fr); gap: 25px; }
   .locations-sidebar { display: none; }
