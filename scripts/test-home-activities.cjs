@@ -48,7 +48,7 @@ test('Home meal selections and shuffle update the tray and meal review together'
     const { start, meal } = readMeal(link.search);
     assert.equal(start, 'review');
     const items = parts.map(part => meal[part]);
-    assert.deepEqual(items.map(item => item.id), inputs.map(select => select.value));
+    assert.deepEqual(items.map(item => item.name), inputs.map(select => document.getElementById(select.getAttribute('aria-describedby')).textContent));
     const summary = items.map(item => item.name).join(', ');
     const tray = home.getByRole('img', { name: summary });
     assert.equal(home.getByRole('status').textContent, summary);
@@ -57,13 +57,58 @@ test('Home meal selections and shuffle update the tray and meal review together'
   checkTray();
   const selected = ['the-chicken-run', 'curly-fries', 'oreo-vanilla-shake'];
   inputs.forEach((select, i) => {
-    fireEvent.change(select, { target: { value: selected[i] } });
-    assert.equal(select.value, selected[i]);
+    fireEvent.click(select);
+    const list = home.getByRole('listbox', { name: 'Choose a ' + parts[i] });
+    assert.equal(list.id, select.getAttribute('aria-controls'));
+    assert.equal(list.previousElementSibling, select);
+    const item = menuItems.find(entry => entry.id === selected[i]);
+    const option = within(list).getByRole('option', { name: item.name });
+    assert.equal(option.querySelector('img').getAttribute('src'), item.image);
+    fireEvent.click(option);
+    assert.equal(select.getAttribute('aria-expanded'), 'false');
+    assert.equal(home.queryByRole('listbox'), null);
+    assert.ok(select.textContent.includes(item.name));
     checkTray();
   });
   fireEvent.click(button(home, 'Surprise me'));
-  inputs.forEach((select, i) => assert.notEqual(select.value, selected[i]));
+  inputs.forEach((select, i) => assert.ok(!select.textContent.includes(menuItems.find(entry => entry.id === selected[i]).name)));
   checkTray();
+});
+
+test('Meal list supports keyboard navigation, dismissal and switching rows without changing other items', () => {
+  const home = render(createElement(HomeMeal));
+  const [burger, side, drink] = home.getAllByRole('combobox');
+  const link = home.getByRole('link', { name: 'Review my meal' });
+  const initial = link.href;
+  const active = () => document.getElementById(burger.getAttribute('aria-activedescendant'));
+  const key = key => fireEvent.keyDown(burger, { key });
+  burger.focus();
+  key('ArrowDown');
+  assert.equal(active().getAttribute('aria-selected'), 'true');
+  key('End');
+  assert.equal(active().textContent, 'Veggie Burger');
+  key('Home');
+  key('ArrowDown');
+  assert.equal(active().textContent, 'The Meltdown');
+  key('Escape');
+  assert.equal(home.queryByRole('listbox'), null);
+  assert.equal(document.activeElement, burger);
+  assert.equal(link.href, initial);
+  key('c');
+  key('h');
+  assert.equal(active().textContent, 'Chicken Meltdown');
+  key('Enter');
+  assert.equal(new URL(link.href).searchParams.get('burger'), 'chicken-meltdown');
+  for (const part of ['side', 'drink']) assert.equal(new URL(link.href).searchParams.get(part), new URL(initial).searchParams.get(part));
+  fireEvent.click(side);
+  fireEvent.click(drink);
+  assert.equal(side.getAttribute('aria-expanded'), 'false');
+  assert.equal(home.getByRole('listbox').id, drink.getAttribute('aria-controls'));
+  fireEvent.click(document.body);
+  assert.equal(home.queryByRole('listbox'), null);
+  fireEvent.click(side);
+  fireEvent.keyDown(side, { key: 'Tab' });
+  assert.equal(home.queryByRole('listbox'), null);
 });
 
 test('Gallery keyboard navigation, related dishes, Escape and the close button work', () => {
